@@ -1759,48 +1759,60 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
     modalBody.innerHTML = `
       <div class="official-letterhead-card" style="font-family: 'Georgia', 'Times New Roman', serif; font-size: 10.4pt; line-height: 1.5; color: #0f172a; padding: 18mm 20mm 16mm 24mm; position: relative; overflow: hidden;">
         <img src="assets/logo.jpg" alt="" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 320px; height: 320px; border-radius: 50%; opacity: 0.04; pointer-events: none; z-index: 0;">
-        <div style="position: absolute; left: 6mm; top: 105mm; width: 5mm; border-top: 1px solid #94a3b8;"></div>
-        <div style="position: absolute; left: 6mm; top: 148.5mm; width: 7mm; border-top: 1px solid #94a3b8;"></div>
 
-        <div class="letterhead-header" style="position: relative; z-index: 1; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 3px;">
-          <div style="display: flex; align-items: center; gap: 14px;">
-            <img src="assets/logo.jpg" alt="Kanzlei Logo" style="width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 1.5px solid #b8862d;">
-            <div>
-              <div class="letterhead-firm-title" style="font-size: 1.25rem; letter-spacing: 0.04em;">KANZLEI DR. JUR. LARS BAUMANN</div>
-              <div class="letterhead-firm-sub" style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 0.78rem;">Rechtsanwalt • Fachanwalt für Strafrecht & Zivilrecht</div>
-              <div class="letterhead-firm-sub" style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 0.76rem;">Kurfürstendamm 182 • 10707 Berlin • Tel: 907-999-3919</div>
+        <!-- DECKBLATT (SEITE 1) -->
+        <div style="min-height: 230mm; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; position: relative; z-index: 1;">
+          <div style="text-align: center; padding-top: 12mm;">
+            <img src="assets/logo.jpg" alt="Kanzlei Logo" style="width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 2.5px solid #b8862d; box-shadow: 0 6px 18px rgba(0,0,0,0.15); margin-bottom: 14px;">
+            <div style="font-size: 1.45rem; font-weight: 700; letter-spacing: 0.08em; color: #0f172a;">KANZLEI DR. JUR. LARS BAUMANN</div>
+            <div style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 0.85rem; color: #475569; margin-top: 4px;">Rechtsanwalt • Fachanwalt für Strafrecht &amp; Zivilrecht • Berlin</div>
+            <div style="width: 120px; height: 2px; background: #b8862d; margin: 22px auto;"></div>
+          </div>
+
+          <div style="border: 1.5px solid #0f172a; border-top: 4px solid #b8862d; padding: 26px 30px; background: #f8fafc; text-align: center;">
+            <div style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: #1e3a8a; font-weight: 700; margin-bottom: 8px;">
+              Offizielle Verfahrensakte der Verteidigung
+            </div>
+            <h1 style="font-size: 1.85rem; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 10px 0; color: #0f172a;">
+              Verteidigungskonvolut
+            </h1>
+            <div style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: #1e3a8a; margin-bottom: 18px;">
+              Aktenzeichen: ${c.az}
+            </div>
+            <div style="font-size: 0.96rem; color: #1e293b; line-height: 1.7; text-align: left; border-top: 1px solid #cbd5e1; padding-top: 14px;">
+              <strong>Mandant / Beschuldigter:</strong> ${this.escapeHtml(c.clientName)}<br>
+              <strong>Gegenseite / Behörde:</strong> ${this.escapeHtml(c.opponent)}<br>
+              <strong>Rechtsgebiet / Gegenstand:</strong> ${this.escapeHtml(c.caseType)}<br>
+              <strong>Erstellungsdatum:</strong> Berlin, den ${dateNow}
             </div>
           </div>
-          <div style="text-align: right; font-family: 'Segoe UI', Arial, sans-serif;">
-            <div style="font-size: 0.92rem; font-weight: 700; color: #1e3a8a;">AZ: ${c.az}</div>
-            <div style="font-size: 0.78rem; color: #64748b;">Stand: ${dateNow}</div>
-            ${c.securityLevel === 'vs' ? `<div style="display: inline-block; margin-top: 5px; padding: 2px 8px; border: 1.5px solid #dc2626; color: #dc2626; font-size: 0.68rem; font-weight: 800;">VS § 203 StGB</div>` : ''}
+
+          <div style="font-size: 9.2pt; color: #334155; text-align: justify; line-height: 1.6; margin: 18px 0;">
+            <strong>Vorbemerkung:</strong> Dieses Verteidigungskonvolut dient der strukturierten Darstellung des verfahrensrelevanten Sachverhalts, der benannten Zeugen sowie der systematischen Übersicht sämtlicher durch die Verteidigung gesicherter Beweismittel. <strong>Teil A</strong> ist zur offiziellen Vorlage bei Gericht bzw. der Staatsanwaltschaft bestimmt. <strong>Teil B</strong> enthält ausschließlich vertrauliche kanzleiinterne Vermerke (§ 203 StGB) und ist vor einer Weitergabe an Dritte abzutrennen.
+          </div>
+
+          <div style="border-top: 1px solid #cbd5e1; padding-top: 10px; display: flex; justify-content: space-between; font-family: 'Segoe UI', Arial, sans-serif; font-size: 7.5pt; color: #64748b;">
+            <span>Kanzlei Dr. jur. Lars Baumann • Kurfürstendamm 182 • 10707 Berlin</span>
+            <span>Tel: 907-999-3919 • ${c.securityLevel === 'vs' ? 'VS § 203 StGB' : 'Vertraulich'}</span>
           </div>
         </div>
-        <div style="border-top: 1px solid #b8862d; margin-bottom: 18px; position: relative; z-index: 1;"></div>
 
-        <h2 style="text-align: center; font-size: 1.3rem; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 18px 0; position: relative; z-index: 1;">
-          Verteidigungskonvolut &amp; Handakte
-        </h2>
-
-        <div style="background: #f8fafc; border-left: 3px solid #1e3a8a; padding: 10px 14px; margin-bottom: 18px; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9pt; line-height: 1.6; position: relative; z-index: 1;">
-          <strong>Mandant:</strong> ${this.escapeHtml(c.clientName)}${c.clientPhone ? ` (Tel: ${this.escapeHtml(c.clientPhone)})` : ''} &nbsp;|&nbsp;
-          <strong>Gegner / Behörde:</strong> ${this.escapeHtml(c.opponent)}<br>
-          <strong>Rechtsgebiet:</strong> ${this.escapeHtml(c.caseType)} &nbsp;|&nbsp;
-          <strong>Status:</strong> ${this.escapeHtml(c.status)} &nbsp;|&nbsp;
-          <strong>Tatdatum / Ort:</strong> ${this.escapeHtml(c.incidentDate || '—')}
-        </div>
-
+        <!-- TEIL A: GERICHTSVORLAGE -->
         <div style="position: relative; z-index: 1;">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 16px; font-family: 'Segoe UI', Arial, sans-serif;">
+            <strong style="color: #1e3a8a; font-size: 0.9rem; letter-spacing: 0.05em;">TEIL A — ZUR VORLAGE BEI GERICHT / STAATSANWALTSCHAFT</strong>
+            <span style="font-size: 0.8rem; color: #64748b;">AZ: ${c.az} • ${dateNow}</span>
+          </div>
+
           <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 0 0 8px 0; color: #1e3a8a;">I. Sachverhalt &amp; Mandantenbegehren</h3>
           <p style="margin: 0 0 10px 0; text-align: justify;">${this.escapeHtml(c.description || 'Kein Sachverhalt hinterlegt.').replace(/\n/g, '<br>')}</p>
-          ${c.demands ? `<p style="margin: 0 0 14px 0;"><strong>Forderung / Ziel:</strong> ${this.escapeHtml(c.demands)}</p>` : ''}
+          ${c.demands ? `<p style="margin: 0 0 14px 0;"><strong>Forderung / Verteidigungsziel:</strong> ${this.escapeHtml(c.demands)}</p>` : ''}
 
           <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 16px 0 8px 0; color: #1e3a8a;">II. Zeugen &amp; Beteiligte</h3>
           <p style="margin: 0 0 14px 0;">${this.escapeHtml(c.witnesses || 'Keine Zeugen benannt.').replace(/\n/g, '<br>')}</p>
 
           <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 16px 0 8px 0; color: #1e3a8a;">III. Beweismittelverzeichnis (${files.length} Anlagen)</h3>
-          <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.6pt;">
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.6pt;">
             <thead>
               <tr style="background: #f1f5f9; border-bottom: 1.5px solid #0f172a; text-align: left;">
                 <th style="padding: 7px 10px; width: 55px;">Anl.</th>
@@ -1812,27 +1824,34 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
             <tbody>${evidenceRows}</tbody>
           </table>
 
-          ${c.notes ? `
-            <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 16px 0 8px 0; color: #1e3a8a;">IV. Interne Verteidigungsstrategie &amp; Vermerke</h3>
-            <p style="margin: 0 0 14px 0; text-align: justify;">${this.escapeHtml(c.notes).replace(/\n/g, '<br>')}</p>
-          ` : ''}
-        </div>
-
-        <div class="letterhead-footer-sign" style="margin-top: 24px; position: relative; z-index: 1;">
-          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
-            <img src="assets/logo.jpg" alt="Kanzleisiegel" style="width: 82px; height: 82px; border-radius: 50%; object-fit: cover; border: 2px solid #b8862d; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);">
-            <span style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; font-weight: 600;">Kanzleisiegel</span>
-          </div>
-          <div class="signature-block">
-            <div class="signature-svg">Dr. Lars Baumann</div>
-            <div style="font-size: 0.85rem; font-weight: 600; color: #334155; margin-top: 4px;">
-              Dr. jur. Lars Baumann<br>
-              Rechtsanwalt • Fachanwalt für Strafrecht
+          <div class="letterhead-footer-sign" style="margin-top: 24px;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+              <img src="assets/logo.jpg" alt="Kanzleisiegel" style="width: 82px; height: 82px; border-radius: 50%; object-fit: cover; border: 2px solid #b8862d; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);">
+              <span style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; font-weight: 600;">Kanzleisiegel</span>
+            </div>
+            <div class="signature-block">
+              <div class="signature-svg">Dr. Lars Baumann</div>
+              <div style="font-size: 0.85rem; font-weight: 600; color: #334155; margin-top: 4px;">
+                Dr. jur. Lars Baumann<br>
+                Rechtsanwalt • Fachanwalt für Strafrecht
+              </div>
             </div>
           </div>
         </div>
 
-        <div style="margin-top: 24px; padding-top: 10px; border-top: 1px solid #cbd5e1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-family: 'Segoe UI', Arial, sans-serif; font-size: 6.8pt; color: #64748b; line-height: 1.45; position: relative; z-index: 1;">
+        <!-- TEIL B: KANZLEI-INTERNE HANDAKTE (GETRENNT) -->
+        ${c.notes ? `
+          <div style="page-break-before: always; margin-top: 32px; padding-top: 18px; border-top: 2px dashed #dc2626; position: relative; z-index: 1;">
+            <div style="background: #fef2f2; border: 1.5px solid #dc2626; border-left: 5px solid #b91c1c; padding: 10px 14px; margin-bottom: 16px; font-family: 'Segoe UI', Arial, sans-serif;">
+              <div style="font-size: 0.88rem; font-weight: 800; color: #991b1b; letter-spacing: 0.04em;">🔒 TEIL B — NUR FÜR DEN KANZLEI-INTERNEN GEBRAUCH</div>
+              <div style="font-size: 0.78rem; color: #7f1d1d;">Streng vertrauliche Handakte (§ 203 StGB). Nicht zur Weitergabe an Gericht, Staatsanwaltschaft oder Gegenseite bestimmt.</div>
+            </div>
+            <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 0 0 10px 0; color: #991b1b;">Interne Verteidigungsstrategie &amp; Kanzleivermerke</h3>
+            <p style="margin: 0; text-align: justify; line-height: 1.6;">${this.escapeHtml(c.notes).replace(/\n/g, '<br>')}</p>
+          </div>
+        ` : ''}
+
+        <div style="margin-top: 28px; padding-top: 10px; border-top: 1px solid #cbd5e1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-family: 'Segoe UI', Arial, sans-serif; font-size: 6.8pt; color: #64748b; line-height: 1.45; position: relative; z-index: 1;">
           <div><strong style="color: #334155;">Kanzlei Dr. jur. Lars Baumann</strong><br>Kurfürstendamm 182<br>10707 Berlin</div>
           <div><strong style="color: #334155;">Kontakt &amp; beA</strong><br>Tel: 907-999-3919<br>baumann@kanzlei-berlin-strafrecht.de</div>
           <div><strong style="color: #334155;">Zulassung &amp; Kammer</strong><br>Rechtsanwaltskammer Berlin<br>Fachanwalt für Strafrecht • Gerichtsstand Berlin</div>
