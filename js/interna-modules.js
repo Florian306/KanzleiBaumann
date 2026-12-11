@@ -592,21 +592,14 @@ const InternaModules = {
           </tfoot>
         </table>
 
-        <div style="background: #f8fafc; border-left: 4px solid #b8862d; padding: 12px 16px; font-size: 0.88rem; color: #334155; margin-bottom: ${item.dueDate ? '14px' : '28px'};">
-          <strong>Zahlungsmodalitäten:</strong> Die Entrichtung erfolgt ausschließlich per offizieller Rechnungsüberweisung an die Kanzlei Dr. jur. Lars Baumann unter Angabe der Rechnungsnummer <strong>${invNo}</strong>. Barzahlungen sind grundsätzlich ausgeschlossen.
+        <div style="font-size: 9.6pt; color: #1e293b; line-height: 1.55; text-align: justify; margin-bottom: 12px; position: relative; z-index: 1;">
+          Ich bitte um Ausgleich des Gesamtbetrages von <strong>${fmt(grossTotal)}</strong> ohne Abzug${item.dueDate ? (item.dueDate === 'Sofort' ? ' <strong>sofort nach Erhalt</strong>' : ` innerhalb von ${item.dueDays || 14} Tagen bis spätestens zum <strong>${item.dueDate}</strong>`) : ''} ausschließlich per Überweisung an die Kanzlei Dr. jur. Lars Baumann unter Angabe der Rechnungsnummer <strong>${invNo}</strong> als Verwendungszweck. Barzahlungen sind ausgeschlossen.
         </div>
-        ${item.dueDate ? `
-          <div style="background: #fffbeb; border: 1.5px solid #d97706; border-left: 5px solid #b45309; padding: 12px 16px; border-radius: 6px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
-            <div style="font-size: 0.92rem; color: #78350f;">
-              <strong>⏳ Zahlungsfrist:</strong> ${item.dueDate === 'Sofort' ? 'Sofort fällig ohne Abzug.' : `Zahlbar innerhalb von <strong>${item.dueDays || 14} Tagen</strong>`}
-            </div>
-            <div style="font-family: var(--font-mono); font-size: 1rem; font-weight: 800; color: #92400e; background: #fef3c7; padding: 4px 12px; border-radius: 4px; border: 1px solid #f59e0b;">
-              ${item.dueDate === 'Sofort' ? 'SOFORT FÄLLIG' : `Fällig bis: ${item.dueDate}`}
-            </div>
-          </div>
-        ` : ''}
-        <div style="background: #fef2f2; border-left: 4px solid #dc2626; padding: 10px 14px; font-size: 0.82rem; color: #7f1d1d; margin-bottom: 28px;">
-          <strong>Hinweis bei Zahlungsverzug:</strong> Bei nicht fristgerechter Begleichung der Honorarnote gerät der Mandant automatisch in Zahlungsverzug (§ 286 BGB). Die Kanzlei behält sich in diesem Fall vor, gesetzliche Verzugszinsen, Mahngebühren sowie ein gerichtliches Mahn- und Vollstreckungsverfahren einzuleiten und das Mandat niederzulegen.
+        <div style="font-size: 8.2pt; color: #475569; line-height: 1.5; text-align: justify; border-top: 1px solid #e2e8f0; padding-top: 8px; margin-bottom: 16px; position: relative; z-index: 1;">
+          <strong>Rechtlicher Hinweis zum Zahlungsverzug:</strong> Nach Ablauf der genannten Zahlungsfrist tritt ohne weitere Mahnung Zahlungsverzug gemäß § 286 Abs. 2 BGB ein. Im Verzugsfall werden gesetzliche Verzugszinsen (§ 288 BGB) sowie etwaige Mahn- und gerichtliche Vollstreckungskosten geltend gemacht; die Kanzlei behält sich zudem die Niederlegung des Mandats vor.
+        </div>
+        <div style="font-size: 9.6pt; color: #1e293b; margin-bottom: 18px; position: relative; z-index: 1;">
+          Für das entgegengebrachte Vertrauen bedanke ich mich und verbleibe mit freundlichen Grüßen
         </div>
 
         <div class="letterhead-footer-sign">
