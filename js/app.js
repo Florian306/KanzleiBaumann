@@ -1745,16 +1745,19 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
     const dateNow = new Date().toLocaleDateString('de-DE');
     const notesMap = c.evidenceNotes || {};
 
-    const evidenceRows = files.length > 0
+    const evidenceBlocks = files.length > 0
       ? files.map((f, idx) => `
-          <tr style="border-bottom: 1px solid #e2e8f0;">
-            <td style="padding: 8px 10px; color: #475569;">B-${idx + 1}</td>
-            <td style="padding: 8px 10px; font-weight: 600;">${this.escapeHtml(f.name)}</td>
-            <td style="padding: 8px 10px; color: #475569; font-size: 0.85rem;">${new Date(f.uploadedAt).toLocaleDateString('de-DE')}</td>
-            <td style="padding: 8px 10px; font-size: 0.85rem; color: #1e293b;">${notesMap[f.id] ? this.escapeHtml(notesMap[f.id]) : '<span style="color:#94a3b8;">—</span>'}</td>
-          </tr>
+          <div style="border: 1px solid #cbd5e1; border-left: 3px solid #1e3a8a; border-radius: 3px; padding: 10px 14px; margin-bottom: 12px; page-break-inside: avoid; background: #ffffff;">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 6px; font-family: 'Segoe UI', Arial, sans-serif;">
+              <strong style="font-size: 9.2pt; color: #0f172a;">Anlage B-${idx + 1}: ${this.escapeHtml(f.name)}</strong>
+              <span style="font-size: 7.8pt; color: #64748b; white-space: nowrap;">Erfasst am ${new Date(f.uploadedAt).toLocaleDateString('de-DE')}</span>
+            </div>
+            <div style="font-size: 9.4pt; color: #1e293b; text-align: justify; line-height: 1.55;">
+              ${notesMap[f.id] ? this.escapeHtml(notesMap[f.id]).replace(/\n/g, '<br>') : '<span style="color:#94a3b8; font-style: italic;">Keine ergänzende Beweiswürdigung hinterlegt.</span>'}
+            </div>
+          </div>
         `).join('')
-      : `<tr><td colspan="4" style="padding: 10px; color: #64748b; text-align: center;">Keine Beweismittel in der Akte hinterlegt.</td></tr>`;
+      : `<p style="color: #64748b; font-style: italic; margin: 0 0 16px 0;">Keine Beweismittel in der Akte hinterlegt.</p>`;
 
     modalBody.innerHTML = `
       ${c.notes ? `
@@ -1820,18 +1823,8 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
           <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 16px 0 8px 0; color: #1e3a8a;">II. Zeugen &amp; Beteiligte</h3>
           <p style="margin: 0 0 14px 0;">${this.escapeHtml(c.witnesses || 'Keine Zeugen benannt.').replace(/\n/g, '<br>')}</p>
 
-          <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 16px 0 8px 0; color: #1e3a8a;">III. Beweismittelverzeichnis (${files.length} Anlagen)</h3>
-          <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.6pt;">
-            <thead>
-              <tr style="background: #f1f5f9; border-bottom: 1.5px solid #0f172a; text-align: left;">
-                <th style="padding: 7px 10px; width: 55px;">Anl.</th>
-                <th style="padding: 7px 10px;">Bezeichnung / Datei</th>
-                <th style="padding: 7px 10px; width: 95px;">Datum</th>
-                <th style="padding: 7px 10px;">Notizen / Beweiswert</th>
-              </tr>
-            </thead>
-            <tbody>${evidenceRows}</tbody>
-          </table>
+          <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 16px 0 10px 0; color: #1e3a8a;">III. Beweismittelverzeichnis &amp; Würdigung (${files.length} Anlagen)</h3>
+          <div style="margin-bottom: 20px;">${evidenceBlocks}</div>
 
           <div class="letterhead-footer-sign" style="margin-top: 24px;">
             <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
