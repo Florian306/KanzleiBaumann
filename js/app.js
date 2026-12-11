@@ -1209,7 +1209,7 @@ class KanzleiApp {
                     <div>
                       <div class="doc-name">${this.escapeHtml(doc.name)}</div>
                       <div class="doc-meta">${this.formatFileSize(doc.size)} • Hochgeladen am ${new Date(doc.uploadedAt).toLocaleDateString('de-DE')}</div>
-                      <input type="text" value="${this.escapeHtml((c.evidenceNotes && c.evidenceNotes[doc.id]) || '')}" placeholder="📝 Beweis-Notiz / Info hinzufügen (z. B. Relevanz, Zeitstempel)..." onchange="app.saveEvidenceNote('${c.id}', '${doc.id}', this.value)" style="margin-top: 6px; padding: 5px 10px; font-size: 0.8rem; width: 100%; max-width: 420px;">
+                      <textarea rows="2" placeholder="📝 Beweis-Notiz / Info hinzufügen (z. B. Tatzeit, Quelle, Beweiswert)..." onchange="app.saveEvidenceNote('${c.id}', '${doc.id}', this.value)" style="margin-top: 8px; padding: 8px 10px; font-size: 0.82rem; width: 100%; min-width: 340px; max-width: 560px; background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; resize: vertical; font-family: inherit;">${this.escapeHtml((c.evidenceNotes && c.evidenceNotes[doc.id]) || '')}</textarea>
                     </div>
                   </div>
                   <div style="display: flex; gap: 8px;">
@@ -1757,6 +1757,15 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
       : `<tr><td colspan="4" style="padding: 10px; color: #64748b; text-align: center;">Keine Beweismittel in der Akte hinterlegt.</td></tr>`;
 
     modalBody.innerHTML = `
+      ${c.notes ? `
+        <div class="no-print" style="margin-bottom: 14px; padding: 10px 14px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(197, 160, 89, 0.35); border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #e2e8f0; font-size: 0.86rem;">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 0;">
+            <input type="checkbox" id="toggleInternalDossierPart" onchange="document.getElementById('dossierPartB').style.display = this.checked ? 'block' : 'none';">
+            <span><strong>🔒 Interne Kanzlei-Notizen (Teil B)</strong> mit in dieses PDF aufnehmen</span>
+          </label>
+          <span style="font-size: 0.76rem; color: #94a3b8;">Standard: Aus (reine Gerichtsvorlage)</span>
+        </div>
+      ` : ''}
       <div class="official-letterhead-card" style="font-family: 'Georgia', 'Times New Roman', serif; font-size: 10.4pt; line-height: 1.5; color: #0f172a; padding: 18mm 20mm 16mm 24mm; position: relative; overflow: hidden;">
         <img src="assets/logo.jpg" alt="" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 320px; height: 320px; border-radius: 50%; opacity: 0.04; pointer-events: none; z-index: 0;">
 
@@ -1839,9 +1848,9 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
           </div>
         </div>
 
-        <!-- TEIL B: KANZLEI-INTERNE HANDAKTE (GETRENNT) -->
+        <!-- TEIL B: KANZLEI-INTERNE HANDAKTE (GETRENNT, STANDARDMÄSSIG AUSGEBLENDET) -->
         ${c.notes ? `
-          <div style="page-break-before: always; margin-top: 32px; padding-top: 18px; border-top: 2px dashed #dc2626; position: relative; z-index: 1;">
+          <div id="dossierPartB" style="display: none; page-break-before: always; margin-top: 32px; padding-top: 18px; border-top: 2px dashed #dc2626; position: relative; z-index: 1;">
             <div style="background: #fef2f2; border: 1.5px solid #dc2626; border-left: 5px solid #b91c1c; padding: 10px 14px; margin-bottom: 16px; font-family: 'Segoe UI', Arial, sans-serif;">
               <div style="font-size: 0.88rem; font-weight: 800; color: #991b1b; letter-spacing: 0.04em;">🔒 TEIL B — NUR FÜR DEN KANZLEI-INTERNEN GEBRAUCH</div>
               <div style="font-size: 0.78rem; color: #7f1d1d;">Streng vertrauliche Handakte (§ 203 StGB). Nicht zur Weitergabe an Gericht, Staatsanwaltschaft oder Gegenseite bestimmt.</div>
