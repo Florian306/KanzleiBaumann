@@ -1209,7 +1209,16 @@ class KanzleiApp {
                     <div>
                       <div class="doc-name">${this.escapeHtml(doc.name)}</div>
                       <div class="doc-meta">${this.formatFileSize(doc.size)} • Hochgeladen am ${new Date(doc.uploadedAt).toLocaleDateString('de-DE')}</div>
-                      <textarea rows="2" placeholder="📝 Beweis-Notiz / Info hinzufügen (z. B. Tatzeit, Quelle, Beweiswert)..." onchange="app.saveEvidenceNote('${c.id}', '${doc.id}', this.value)" style="margin-top: 8px; padding: 8px 10px; font-size: 0.82rem; width: 100%; min-width: 340px; max-width: 560px; background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; resize: vertical; font-family: inherit;">${this.escapeHtml((c.evidenceNotes && c.evidenceNotes[doc.id]) || '')}</textarea>
+                      <div class="rich-editor-wrap">
+                        <div class="rich-toolbar">
+                          <button type="button" class="rich-btn" onmousedown="event.preventDefault(); document.execCommand('bold')" title="Fett"><strong>B</strong></button>
+                          <button type="button" class="rich-btn" onmousedown="event.preventDefault(); document.execCommand('italic')" title="Kursiv"><em>I</em></button>
+                          <button type="button" class="rich-btn" onmousedown="event.preventDefault(); document.execCommand('underline')" title="Unterstrichen"><u>U</u></button>
+                          <button type="button" class="rich-btn" onmousedown="event.preventDefault(); document.execCommand('insertOrderedList')" title="Nummerierte Liste (1. 2. 3.)">1. Liste</button>
+                          <button type="button" class="rich-btn" onmousedown="event.preventDefault(); document.execCommand('insertUnorderedList')" title="Aufzählung">• Liste</button>
+                        </div>
+                        <div class="rich-editable" contenteditable="true" data-placeholder="📝 Beweis-Notiz / Würdigung schreiben (Fett, Unterstrichen, 1. 2. 3. möglich)..." onblur="app.saveEvidenceNote('${c.id}', '${doc.id}', this.innerHTML)">${this.sanitizeRichHtml((c.evidenceNotes && c.evidenceNotes[doc.id]) || '')}</div>
+                      </div>
                     </div>
                   </div>
                   <div style="display: flex; gap: 8px;">
@@ -1715,11 +1724,33 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
     this.openModal('modalOfficialDocument');
   }
 
+  sanitizeRichHtml(raw) {
+    if (!raw) return '';
+    const allowed = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'BR', 'P', 'DIV', 'UL', 'OL', 'LI']);
+    const tmp = document.createElement('div');
+    tmp.innerHTML = raw;
+    const clean = (node) => {
+      Array.from(node.childNodes).forEach(child => {
+        if (child.nodeType === 1) {
+          if (!allowed.has(child.tagName)) {
+            const text = document.createTextNode(child.textContent || '');
+            node.replaceChild(text, child);
+          } else {
+            Array.from(child.attributes).forEach(attr => child.removeAttribute(attr.name));
+            clean(child);
+          }
+        }
+      });
+    };
+    clean(tmp);
+    return tmp.innerHTML;
+  }
+
   async saveEvidenceNote(caseId, fileId, note) {
     const c = this.cases.find(item => item.id === caseId);
     if (!c) return;
     if (!c.evidenceNotes || typeof c.evidenceNotes !== 'object') c.evidenceNotes = {};
-    c.evidenceNotes[fileId] = (note || '').trim();
+    c.evidenceNotes[fileId] = this.sanitizeRichHtml(note || '').trim();
     localStorage.setItem(this.storageKey, JSON.stringify(this.cases));
     await this.syncSettingToCloud('evidenceNotes_' + caseId, c.evidenceNotes);
     this.showToast('Beweis-Notiz gespeichert!', 'success');
@@ -1753,7 +1784,7 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
               <span style="font-size: 7.8pt; color: #64748b; white-space: nowrap;">Erfasst am ${new Date(f.uploadedAt).toLocaleDateString('de-DE')}</span>
             </div>
             <div style="font-size: 9.4pt; color: #1e293b; text-align: justify; line-height: 1.55;">
-              ${notesMap[f.id] ? this.escapeHtml(notesMap[f.id]).replace(/\n/g, '<br>') : '<span style="color:#94a3b8; font-style: italic;">Keine ergänzende Beweiswürdigung hinterlegt.</span>'}
+              ${notesMap[f.id] ? this.sanitizeRichHtml(notesMap[f.id]) : '<span style="color:#94a3b8; font-style: italic;">Keine ergänzende Beweiswürdigung hinterlegt.</span>'}
             </div>
           </div>
         `).join('')

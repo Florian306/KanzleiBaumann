@@ -3191,6 +3191,60 @@ input:-webkit-autofill:focus {
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
+.rich-editor-wrap {
+  margin-top: 8px;
+  width: 100%;
+  max-width: 640px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-input);
+  overflow: hidden;
+}
+
+.rich-toolbar {
+  display: flex;
+  gap: 4px;
+  padding: 5px 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.rich-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.rich-btn:hover {
+  border-color: rgba(197, 160, 89, 0.5);
+  color: var(--accent-gold-light);
+}
+
+.rich-editable {
+  min-height: 76px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  color: var(--text-main);
+  line-height: 1.5;
+  outline: none;
+}
+
+.rich-editable:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.rich-editable ul,
+.rich-editable ol {
+  margin: 4px 0;
+  padding-left: 22px;
+}
+
 /* ================= PRINT / PDF EXPORT ENGINE ================= */
 @page {
   size: A4 portrait;
