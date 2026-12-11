@@ -181,5 +181,108 @@ Gleichzeitig beantrage ich gemäß § 147 StPO vollständige Akteneinsicht. Die 
 Mit freundlichen Grüßen
 Dr. jur. Lars Baumann
 Rechtsanwalt`;
+  },
+
+  getMahnbescheid(c, dateNow) {
+    return `An das
+Amtsgericht Wedding — Zentrales Mahngericht Berlin-Brandenburg
+Brunnenplatz 1, 13357 Berlin
+
+Berlin, den ${dateNow}
+Unser Zeichen: ${c.az}
+
+Sehr geehrte Damen und Herren,
+
+namens und in Vollmacht meines Mandanten ${c.clientName} (Antragsteller) beantrage ich gemäß §§ 688 ff. ZPO den Erlass eines
+
+    gerichtlichen Mahnbescheids
+
+gegen ${c.opponent} (Antragsgegner) wegen rückständiger Forderung aus dem Vorgang ${c.caseType}.
+
+1. Hauptforderung: [Betrag in € einfügen]
+2. Nebenforderungen: Gesetzliche Verzugszinsen in Höhe von 5 Prozentpunkten über dem Basiszinssatz gemäß § 288 Abs. 1 BGB seit Verzugseintritt sowie vorgerichtliche Rechtsanwaltskosten.
+
+Es wird versichert, dass der Anspruch nicht von einer noch nicht erbrachten Gegenleistung abhängt. Im Falle des Widerspruchs wird bereits jetzt die Durchführung des streitigen Verfahrens vor dem zuständigen Gericht in Berlin beantragt.
+
+Mit freundlichen Grüßen
+Dr. jur. Lars Baumann
+Rechtsanwalt`;
+  },
+
+  getEinstellung(c, dateNow) {
+    return `An die
+Staatsanwaltschaft Berlin
+Turmstraße 91, 10559 Berlin
+
+Berlin, den ${dateNow}
+Unser Zeichen: ${c.az}
+
+Sehr geehrte Damen und Herren,
+
+in dem Ermittlungsverfahren gegen meinen Mandanten ${c.clientName} beantrage ich nach erfolgter Akteneinsicht, das Verfahren gemäß § 170 Abs. 2 StPO
+
+    mangels hinreichenden Tatverdachts einzustellen.
+
+Begründung:
+Die bisherigen Ermittlungen tragen den erhobenen Tatvorwurf in keiner Weise. Eine objektive und subjektive Tatbestandsverwirklichung lässt sich anhand der Aktenlage nicht mit der für eine Anklageerhebung erforderlichen Wahrscheinlichkeit nachweisen.
+
+Hilfsweise wird die Einstellung des Verfahrens aus Opportunitätsgründen gemäß § 153 Abs. 1 StPO angeregt.
+
+Mit freundlichen Grüßen
+Dr. jur. Lars Baumann
+Rechtsanwalt`;
+  },
+
+  getAbmahnung(c, dateNow) {
+    return `An
+${c.opponent}
+
+Berlin, den ${dateNow}
+Unser Zeichen: ${c.az}
+
+Sehr geehrte Damen und Herren,
+
+ich zeige an, dass ich die rechtlichen Interessen von ${c.clientName} vertrete. Ordnungsgemäße Bevollmächtigung wird anwaltlich versichert.
+
+Gegenstand meiner Beauftragung sind die von Ihnen begangenen Rechtsverletzungen zum Nachteil meines Mandanten (${c.caseType}). Dieses Verhalten verletzt die Rechte meines Mandanten gemäß §§ 823, 1004 BGB analog und löst Unterlassungs- sowie Schadensersatzansprüche aus.
+
+Namens und im Auftrag meines Mandanten fordere ich Sie hiermit auf, bis spätestens [Datum + 5 Werktage] eine
+
+    strafbewehrte Unterlassungs- und Verpflichtungserklärung
+
+abzugeben sowie die durch meine Beauftragung entstandenen Rechtsverfolgungskosten auszugleichen.
+
+Sollte diese Frist fruchtlos verstreichen, werde ich meinem Mandanten empfehlen, unverzüglich gerichtliche Hilfe im Wege der einstweiligen Verfügung in Anspruch zu nehmen.
+
+Mit freundlichen Grüßen
+Dr. jur. Lars Baumann
+Rechtsanwalt`;
+  },
+
+  getStrafanzeige(c, dateNow) {
+    return `An die
+Staatsanwaltschaft Berlin
+Turmstraße 91, 10559 Berlin
+
+Berlin, den ${dateNow}
+Unser Zeichen: ${c.az}
+
+Sehr geehrte Damen und Herren,
+
+namens und in Vollmacht meines Mandanten ${c.clientName} erstatte ich hiermit gemäß § 158 StPO
+
+    Strafanzeige und stelle Strafantrag
+
+aus allen in Betracht kommenden rechtlichen Gesichtspunkten gegen ${c.opponent} wegen des Verdachts strafbarer Handlungen im Zusammenhang mit dem Vorgang ${c.caseType}.
+
+Sachverhalt:
+[Kurze chronologische Schilderung des Vorfalls einfügen]
+
+Beweismittel:
+Sämtliche vorhandenen Beweismittel und Zeugenangaben werden der Ermittlungsbehörde auf Anforderung unverzüglich zur Verfügung gestellt. Ich bitte um Mitteilung des staatsanwaltschaftlichen Aktenzeichens.
+
+Mit freundlichen Grüßen
+Dr. jur. Lars Baumann
+Rechtsanwalt`;
   }
 };

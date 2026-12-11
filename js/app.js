@@ -1219,9 +1219,13 @@ class KanzleiApp {
               <select class="btn btn-secondary btn-sm" style="padding: 8px 12px; text-align: left;" onchange="if(this.value){ app.applySchriftsatzTemplate('${c.id}', this.value); this.value=''; }">
                 <option value="">📄 Vorlage einfügen...</option>
                 <option value="akteneinsicht">📂 Akteneinsicht (§ 147 StPO)</option>
-                <option value="verteidigungsanzeige">🛡️ Verteidigungsanzeige</option>
+                <option value="verteidigungsanzeige">🛡️ Verteidigungsanzeige (§ 145a StPO)</option>
+                <option value="einstellung">✅ Antrag auf Einstellung (§ 170 Abs. 2 StPO)</option>
                 <option value="haftbeschwerde">⚖️ AG Tiergarten: Haftbeschwerde</option>
                 <option value="einspruch">✋ Einspruch (Strafbefehl / Bußgeld)</option>
+                <option value="strafanzeige">📋 Strafanzeige & Strafantrag (§ 158 StPO)</option>
+                <option value="mahnbescheid">📬 Mahnbescheid (§ 688 ZPO • AG Wedding)</option>
+                <option value="abmahnung">🚫 Abmahnung & Unterlassung (§ 1004 BGB)</option>
                 <option value="dienstbeschwerde">🚨 Polizei Berlin: Dienstaufsichtsbeschwerde</option>
                 <option value="schadensersatz">💶 Zahlungsaufforderung Schadensersatz</option>
               </select>
@@ -1833,6 +1837,14 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
       text = SchriftsatzTemplates.getVerteidigungsanzeige(c, dateNow);
     } else if (templateType === 'einspruch') {
       text = SchriftsatzTemplates.getEinspruch(c, dateNow);
+    } else if (templateType === 'mahnbescheid') {
+      text = SchriftsatzTemplates.getMahnbescheid(c, dateNow);
+    } else if (templateType === 'einstellung') {
+      text = SchriftsatzTemplates.getEinstellung(c, dateNow);
+    } else if (templateType === 'abmahnung') {
+      text = SchriftsatzTemplates.getAbmahnung(c, dateNow);
+    } else if (templateType === 'strafanzeige') {
+      text = SchriftsatzTemplates.getStrafanzeige(c, dateNow);
     }
 
     const field = document.getElementById('detailSchriftsatz');
