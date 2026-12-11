@@ -481,38 +481,51 @@ const InternaModules = {
       : [{ title: item.desc || 'Anwaltliche Leistung', amount: item.amount }];
 
     modalBody.innerHTML = `
-      <div class="official-letterhead-card invoice-pdf-card" style="position: relative; overflow: hidden; font-family: 'Georgia', 'Times New Roman', serif;">
+      <div class="official-letterhead-card invoice-pdf-card" style="font-family: 'Georgia', 'Times New Roman', serif; font-size: 10.5pt; line-height: 1.5; color: #0f172a; padding: 18mm 20mm 16mm 24mm; position: relative; overflow: hidden;">
         <img src="assets/logo.jpg" alt="" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 320px; height: 320px; border-radius: 50%; opacity: 0.04; pointer-events: none; z-index: 0;">
+        <div style="position: absolute; left: 6mm; top: 105mm; width: 5mm; border-top: 1px solid #94a3b8;"></div>
+        <div style="position: absolute; left: 6mm; top: 148.5mm; width: 7mm; border-top: 1px solid #94a3b8;"></div>
+
         <div class="letterhead-header" style="position: relative; z-index: 1; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 3px;">
-          <div style="display: flex; align-items: center; gap: 16px;">
-            <img src="assets/logo.jpg" alt="Kanzlei Logo" style="width: 68px; height: 68px; border-radius: 50%; object-fit: cover; border: 2px solid #b8862d;">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <img src="assets/logo.jpg" alt="Kanzlei Logo" style="width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 1.5px solid #b8862d;">
             <div>
-              <div class="letterhead-firm-title">KANZLEI DR. JUR. LARS BAUMANN</div>
-              <div class="letterhead-firm-sub">Rechtsanwalt • Fachanwaltschaft für Strafrecht & Zivilrecht</div>
-              <div class="letterhead-firm-sub">Kurfürstendamm 182 • 10707 Berlin • Tel: 907-999-3919</div>
+              <div class="letterhead-firm-title" style="font-size: 1.25rem; letter-spacing: 0.04em;">KANZLEI DR. JUR. LARS BAUMANN</div>
+              <div class="letterhead-firm-sub" style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 0.78rem;">Rechtsanwalt • Fachanwalt für Strafrecht & Zivilrecht</div>
+              <div class="letterhead-firm-sub" style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 0.76rem;">Kurfürstendamm 182 • 10707 Berlin • Tel: 907-999-3919</div>
             </div>
           </div>
-          <div style="text-align: right;">
-            <div style="font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; color: #1e3a8a;">${invNo}</div>
-            <div style="font-size: 0.85rem; color: #475569;">Berlin, den ${item.date}</div>
-            <div style="font-size: 0.78rem; font-weight: 700; margin-top: 4px; color: ${item.status === 'Bezahlt' ? '#059669' : '#b45309'};">
-              Status: ${item.status === 'Bezahlt' ? 'BEZAHLT' : 'ZAHLUNG OFFEN'}
+          <div style="text-align: right; font-family: 'Segoe UI', Arial, sans-serif;">
+            <div style="font-size: 0.92rem; font-weight: 700; color: #1e3a8a;">${invNo}</div>
+            <div style="font-size: 0.78rem; color: #64748b;">Berlin, den ${item.date}</div>
+            <div style="display: inline-block; margin-top: 5px; padding: 2px 8px; border: 1.5px solid ${item.status === 'Bezahlt' ? '#059669' : '#d97706'}; color: ${item.status === 'Bezahlt' ? '#059669' : '#b45309'}; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; border-radius: 2px;">
+              ${item.status === 'Bezahlt' ? 'BEZAHLT' : 'ZAHLUNG OFFEN'}
             </div>
           </div>
         </div>
-        <div style="border-top: 1px solid #b8862d; margin-bottom: 20px; position: relative; z-index: 1;"></div>
+        <div style="border-top: 1px solid #b8862d; margin-bottom: 18px; position: relative; z-index: 1;"></div>
 
-        <div class="letterhead-court-info" style="margin-bottom: 24px;">
-          <span style="font-size: 0.8rem; color: #64748b; text-transform: uppercase;">Rechnungsempfänger / Mandant:</span><br>
-          <strong style="font-size: 1.15rem;">${app.escapeHtml(item.client)}</strong>
-          ${item.clientAddress ? `<div style="font-size: 0.92rem; color: #334155; margin-top: 2px;">${app.escapeHtml(item.clientAddress)}</div>` : ''}
-          ${item.clientPhone ? `<div style="font-size: 0.9rem; color: #475569; margin-top: 2px;">Tel: ${app.escapeHtml(item.clientPhone)}</div>` : ''}
-          ${item.caseRef ? `<div style="font-size: 0.88rem; color: #1e3a8a; font-weight: 600; margin-top: 4px;">Aktenzeichen: ${app.escapeHtml(item.caseRef)}</div>` : ''}
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin: 14px 0 24px 0; font-family: 'Segoe UI', Arial, sans-serif; position: relative; z-index: 1;">
+          <div style="min-width: 85mm;">
+            <div style="font-size: 7.5pt; color: #64748b; text-decoration: underline; margin-bottom: 6px;">Kanzlei Dr. jur. Lars Baumann • Kurfürstendamm 182 • 10707 Berlin</div>
+            <div style="font-size: 10pt; font-weight: 600; color: #0f172a; line-height: 1.45;">
+              ${app.escapeHtml(item.client)}
+              ${item.clientAddress ? `<br><span style="font-weight: 400; color: #334155;">${app.escapeHtml(item.clientAddress)}</span>` : ''}
+              ${item.clientPhone ? `<br><span style="font-weight: 400; font-size: 9pt; color: #475569;">Tel: ${app.escapeHtml(item.clientPhone)}</span>` : ''}
+            </div>
+          </div>
+          <div style="min-width: 58mm; font-size: 8.2pt; color: #334155; line-height: 1.6; border-left: 1px solid #cbd5e1; padding-left: 12px;">
+            <div><span style="color: #64748b;">Rechnungs-Nr.:</span> <strong style="color: #0f172a;">${invNo}</strong></div>
+            ${item.caseRef ? `<div><span style="color: #64748b;">Aktenzeichen:</span> <strong style="color: #1e3a8a;">${app.escapeHtml(item.caseRef)}</strong></div>` : ''}
+            <div><span style="color: #64748b;">Bearbeiter:</span> Dr. jur. Lars Baumann</div>
+            <div><span style="color: #64748b;">Durchwahl:</span> 907-999-3919</div>
+            <div><span style="color: #64748b;">Datum:</span> ${item.date}</div>
+          </div>
         </div>
 
-        <h3 style="font-size: 1.25rem; margin-bottom: 12px; color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px;">
+        <div style="font-weight: 700; font-size: 11pt; color: #0f172a; margin-bottom: 14px; position: relative; z-index: 1;">
           Honorarnote gemäß offizieller Gebührenordnung
-        </h3>
+        </div>
 
         <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 0.96rem;">
           <thead>
