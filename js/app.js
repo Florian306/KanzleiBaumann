@@ -1517,11 +1517,12 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
       .join('');
 
     modalBody.innerHTML = `
-      <div class="official-letterhead-card" style="font-family: 'Georgia', 'Times New Roman', serif; font-size: 10.8pt; line-height: 1.5; color: #0f172a; padding: 18mm 20mm 18mm 24mm; position: relative;">
+      <div class="official-letterhead-card" style="font-family: 'Georgia', 'Times New Roman', serif; font-size: 10.8pt; line-height: 1.5; color: #0f172a; padding: 18mm 20mm 16mm 24mm; position: relative; overflow: hidden;">
+        <img src="assets/logo.jpg" alt="" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 320px; height: 320px; border-radius: 50%; opacity: 0.04; pointer-events: none; z-index: 0;">
         <div style="position: absolute; left: 6mm; top: 105mm; width: 5mm; border-top: 1px solid #94a3b8;"></div>
         <div style="position: absolute; left: 6mm; top: 148.5mm; width: 7mm; border-top: 1px solid #94a3b8;"></div>
 
-        <div class="letterhead-header" style="align-items: center; border-bottom: 1.5px solid #0f172a; padding-bottom: 12px; margin-bottom: 18px;">
+        <div class="letterhead-header" style="position: relative; z-index: 1; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 3px;">
           <div style="display: flex; align-items: center; gap: 14px;">
             <img src="assets/logo.jpg" alt="Kanzlei Logo" style="width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 1.5px solid #b8862d;">
             <div>
@@ -1536,6 +1537,7 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
             ${c.securityLevel === 'vs' ? `<div style="display: inline-block; margin-top: 6px; padding: 2px 8px; border: 1.5px solid #dc2626; color: #dc2626; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; border-radius: 2px;">VS § 203 StGB • STRENG VERTRAULICH</div>` : c.securityLevel === 'erhoeht' ? `<div style="display: inline-block; margin-top: 6px; padding: 2px 8px; border: 1.5px solid #d97706; color: #b45309; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; border-radius: 2px;">VERTRAULICH</div>` : ''}
           </div>
         </div>
+        <div style="border-top: 1px solid #b8862d; margin-bottom: 18px; position: relative; z-index: 1;"></div>
 
         ${recipientHtml ? `
           <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin: 14px 0 28px 0; font-family: 'Segoe UI', Arial, sans-serif;">
@@ -1576,8 +1578,22 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
           </div>
         </div>
 
-        <div style="margin-top: 24px; padding-top: 10px; border-top: 1px solid #e2e8f0; text-align: center; font-size: 0.72rem; color: #64748b;">
-          Kanzlei Dr. jur. Lars Baumann • Kurfürstendamm 182 • 10707 Berlin • Tel: 907-999-3919 • E-Mail: baumann@kanzlei-berlin-strafrecht.de
+        <div style="margin-top: 26px; padding-top: 10px; border-top: 1px solid #cbd5e1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-family: 'Segoe UI', Arial, sans-serif; font-size: 6.8pt; color: #64748b; line-height: 1.45; position: relative; z-index: 1;">
+          <div>
+            <strong style="color: #334155;">Kanzlei Dr. jur. Lars Baumann</strong><br>
+            Kurfürstendamm 182<br>
+            10707 Berlin
+          </div>
+          <div>
+            <strong style="color: #334155;">Kontakt &amp; beA</strong><br>
+            Tel: 907-999-3919<br>
+            baumann@kanzlei-berlin-strafrecht.de
+          </div>
+          <div>
+            <strong style="color: #334155;">Zulassung &amp; Kammer</strong><br>
+            Rechtsanwaltskammer Berlin<br>
+            Fachanwalt für Strafrecht • Gerichtsstand Berlin
+          </div>
         </div>
       </div>
     `;

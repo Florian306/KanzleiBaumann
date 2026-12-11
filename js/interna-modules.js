@@ -481,8 +481,9 @@ const InternaModules = {
       : [{ title: item.desc || 'Anwaltliche Leistung', amount: item.amount }];
 
     modalBody.innerHTML = `
-      <div class="official-letterhead-card invoice-pdf-card">
-        <div class="letterhead-header" style="align-items: center;">
+      <div class="official-letterhead-card invoice-pdf-card" style="position: relative; overflow: hidden; font-family: 'Georgia', 'Times New Roman', serif;">
+        <img src="assets/logo.jpg" alt="" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 320px; height: 320px; border-radius: 50%; opacity: 0.04; pointer-events: none; z-index: 0;">
+        <div class="letterhead-header" style="position: relative; z-index: 1; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 3px;">
           <div style="display: flex; align-items: center; gap: 16px;">
             <img src="assets/logo.jpg" alt="Kanzlei Logo" style="width: 68px; height: 68px; border-radius: 50%; object-fit: cover; border: 2px solid #b8862d;">
             <div>
@@ -499,6 +500,7 @@ const InternaModules = {
             </div>
           </div>
         </div>
+        <div style="border-top: 1px solid #b8862d; margin-bottom: 20px; position: relative; z-index: 1;"></div>
 
         <div class="letterhead-court-info" style="margin-bottom: 24px;">
           <span style="font-size: 0.8rem; color: #64748b; text-transform: uppercase;">Rechnungsempfänger / Mandant:</span><br>
@@ -565,6 +567,24 @@ const InternaModules = {
               Dr. jur. Lars Baumann<br>
               Rechtsanwalt & Kanzleiinhaber
             </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 24px; padding-top: 10px; border-top: 1px solid #cbd5e1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-family: 'Segoe UI', Arial, sans-serif; font-size: 6.8pt; color: #64748b; line-height: 1.45; position: relative; z-index: 1;">
+          <div>
+            <strong style="color: #334155;">Kanzlei Dr. jur. Lars Baumann</strong><br>
+            Kurfürstendamm 182<br>
+            10707 Berlin
+          </div>
+          <div>
+            <strong style="color: #334155;">Kontakt &amp; Honorarabrechnung</strong><br>
+            Tel: 907-999-3919<br>
+            baumann@kanzlei-berlin-strafrecht.de
+          </div>
+          <div>
+            <strong style="color: #334155;">Zulassung &amp; Kammer</strong><br>
+            Rechtsanwaltskammer Berlin<br>
+            Fachanwalt für Strafrecht • Gerichtsstand Berlin
           </div>
         </div>
       </div>
