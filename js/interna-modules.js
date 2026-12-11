@@ -496,11 +496,14 @@ const InternaModules = {
     const modalBody = document.getElementById('officialDocContent');
     if (!modalBody) return;
 
-    const fmt = (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+    const fmt = (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
     const invNo = item.invoiceNo || `RE-${new Date().getFullYear()}-101`;
     const rows = Array.isArray(item.breakdown) && item.breakdown.length > 0
       ? item.breakdown
       : [{ title: item.desc || 'Anwaltliche Leistung', amount: item.amount }];
+    const grossTotal = Number(item.amount) || 0;
+    const netTotal = grossTotal / 1.19;
+    const vatTotal = grossTotal - netTotal;
 
     modalBody.innerHTML = `
       <div class="official-letterhead-card invoice-pdf-card" style="font-family: 'Georgia', 'Times New Roman', serif; font-size: 10.5pt; line-height: 1.5; color: #0f172a; padding: 18mm 20mm 16mm 24mm; position: relative; overflow: hidden;">
@@ -541,13 +544,20 @@ const InternaModules = {
             ${item.caseRef ? `<div><span style="color: #64748b;">Aktenzeichen:</span> <strong style="color: #1e3a8a;">${app.escapeHtml(item.caseRef)}</strong></div>` : ''}
             <div><span style="color: #64748b;">Bearbeiter:</span> Dr. jur. Lars Baumann</div>
             <div><span style="color: #64748b;">Durchwahl:</span> 907-999-3919</div>
-            <div><span style="color: #64748b;">Datum:</span> ${item.date}</div>
+            <div><span style="color: #64748b;">Rechnungsdatum:</span> ${item.date}</div>
+            <div><span style="color: #64748b;">Leistungsdatum:</span> ${item.date}</div>
+            <div><span style="color: #64748b;">USt-IdNr.:</span> DE 314 882 910</div>
           </div>
         </div>
 
-        <div style="font-weight: 700; font-size: 11pt; color: #0f172a; margin-bottom: 14px; position: relative; z-index: 1;">
-          Honorarnote gemäß offizieller Gebührenordnung
+        <div style="font-weight: 700; font-size: 11pt; color: #0f172a; margin-bottom: 10px; position: relative; z-index: 1;">
+          Honorarnote gemäß § 10 RVG / Vergütungsvereinbarung
         </div>
+
+        <p style="margin: 0 0 16px 0; font-size: 9.8pt; color: #1e293b; text-align: justify; position: relative; z-index: 1;">
+          Sehr geehrte(r) ${app.escapeHtml(item.client)},<br>
+          für die erbrachten anwaltlichen Tätigkeiten erlaube ich mir, gemäß getroffener Gebührenordnung die nachfolgend aufgeführten Positionen in Rechnung zu stellen:
+        </p>
 
         <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 0.96rem;">
           <thead>
@@ -567,9 +577,17 @@ const InternaModules = {
             `).join('')}
           </tbody>
           <tfoot>
+            <tr style="border-top: 1.5px solid #cbd5e1;">
+              <td colspan="2" style="padding: 8px 12px; color: #475569; font-size: 0.9rem;">Zwischensumme (Netto)</td>
+              <td style="padding: 8px 12px; text-align: right; font-family: var(--font-mono); color: #334155;">${fmt(netTotal)}</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="padding: 6px 12px; color: #475569; font-size: 0.9rem;">zzgl. 19 % gesetzl. Umsatzsteuer (§ 14 UStG)</td>
+              <td style="padding: 6px 12px; text-align: right; font-family: var(--font-mono); color: #334155;">${fmt(vatTotal)}</td>
+            </tr>
             <tr style="border-top: 2px solid #0f172a; background: #f8fafc;">
-              <td colspan="2" style="padding: 12px; font-weight: 700; font-size: 1.05rem;">Gesamthonorar (feste Pauschale)</td>
-              <td style="padding: 12px; text-align: right; font-family: var(--font-mono); font-weight: 800; font-size: 1.15rem; color: #1e3a8a;">${fmt(item.amount)}</td>
+              <td colspan="2" style="padding: 12px; font-weight: 700; font-size: 1.05rem;">Gesamtbetrag (Brutto)</td>
+              <td style="padding: 12px; text-align: right; font-family: var(--font-mono); font-weight: 800; font-size: 1.15rem; color: #1e3a8a;">${fmt(grossTotal)}</td>
             </tr>
           </tfoot>
         </table>
