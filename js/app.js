@@ -85,6 +85,10 @@ class KanzleiApp {
               if (Array.isArray(data[pKey]) && data[pKey].length > 0) {
                 c.pleadingsHistory = data[pKey];
               }
+              const eKey = 'evidenceNotes_' + c.id;
+              if (data[eKey] && typeof data[eKey] === 'object') {
+                c.evidenceNotes = data[eKey];
+              }
             });
             localStorage.setItem(this.storageKey, JSON.stringify(this.cases));
           }
@@ -996,6 +1000,9 @@ class KanzleiApp {
         </div>
 
         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="app.exportDefenseDossier('${c.id}')" title="Komplettes Verteidigungskonvolut inkl. Beweismittelverzeichnis als PDF erstellen">
+            📚 Verteidigungskonvolut (PDF)
+          </button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="app.exportPowerOfAttorney('${c.id}')" title="Straf- / Zivilprozessvollmacht als PDF erstellen">
             ✍️ Vollmacht (PDF)
           </button>
@@ -1177,8 +1184,10 @@ class KanzleiApp {
                     <div class="media-card-title">${this.escapeHtml(img.name)}</div>
                     <div class="media-actions" onclick="event.stopPropagation()">
                       <button class="btn btn-secondary btn-sm" onclick="app.openLightbox('${img.id}')">Vorschau</button>
+                      <button class="btn btn-secondary btn-sm" onclick="app.promptEvidenceNote('${c.id}', '${img.id}')" title="Notiz / Info zu diesem Beweis hinzufügen">📝</button>
                       <button class="btn btn-danger-outline btn-sm" onclick="app.removeFile('${img.id}')">✕</button>
                     </div>
+                    ${(c.evidenceNotes && c.evidenceNotes[img.id]) ? `<div style="font-size:0.72rem; color:#fde68a; margin-top:4px; line-height:1.25;">📝 ${this.escapeHtml(c.evidenceNotes[img.id])}</div>` : ''}
                   </div>
                 </div>
               `).join('')}
@@ -1200,6 +1209,7 @@ class KanzleiApp {
                     <div>
                       <div class="doc-name">${this.escapeHtml(doc.name)}</div>
                       <div class="doc-meta">${this.formatFileSize(doc.size)} • Hochgeladen am ${new Date(doc.uploadedAt).toLocaleDateString('de-DE')}</div>
+                      <input type="text" value="${this.escapeHtml((c.evidenceNotes && c.evidenceNotes[doc.id]) || '')}" placeholder="📝 Beweis-Notiz / Info hinzufügen (z. B. Relevanz, Zeitstempel)..." onchange="app.saveEvidenceNote('${c.id}', '${doc.id}', this.value)" style="margin-top: 6px; padding: 5px 10px; font-size: 0.8rem; width: 100%; max-width: 420px;">
                     </div>
                   </div>
                   <div style="display: flex; gap: 8px;">
@@ -1702,6 +1712,136 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
 
     const safeAz = (c.az || 'Akte').replace(/[^a-zA-Z0-9_-]/g, '-');
     document.title = `Vollmacht_${safeAz}`;
+    this.openModal('modalOfficialDocument');
+  }
+
+  async saveEvidenceNote(caseId, fileId, note) {
+    const c = this.cases.find(item => item.id === caseId);
+    if (!c) return;
+    if (!c.evidenceNotes || typeof c.evidenceNotes !== 'object') c.evidenceNotes = {};
+    c.evidenceNotes[fileId] = (note || '').trim();
+    localStorage.setItem(this.storageKey, JSON.stringify(this.cases));
+    await this.syncSettingToCloud('evidenceNotes_' + caseId, c.evidenceNotes);
+    this.showToast('Beweis-Notiz gespeichert!', 'success');
+  }
+
+  async promptEvidenceNote(caseId, fileId) {
+    const c = this.cases.find(item => item.id === caseId);
+    if (!c) return;
+    const current = (c.evidenceNotes && c.evidenceNotes[fileId]) || '';
+    const updated = prompt('Notiz / Info zu diesem Beweismittel (z. B. Tatzeit, Quelle, Relevanz):', current);
+    if (updated === null) return;
+    await this.saveEvidenceNote(caseId, fileId, updated);
+    this.openCaseDetail(caseId, 'beweise');
+  }
+
+  async exportDefenseDossier(caseId) {
+    const c = this.cases.find(item => item.id === caseId);
+    if (!c) return;
+    const modalBody = document.getElementById('officialDocContent');
+    if (!modalBody) return;
+
+    const files = await this.storage.getFilesByCaseId(c.id);
+    const dateNow = new Date().toLocaleDateString('de-DE');
+    const notesMap = c.evidenceNotes || {};
+
+    const evidenceRows = files.length > 0
+      ? files.map((f, idx) => `
+          <tr style="border-bottom: 1px solid #e2e8f0;">
+            <td style="padding: 8px 10px; color: #475569;">B-${idx + 1}</td>
+            <td style="padding: 8px 10px; font-weight: 600;">${this.escapeHtml(f.name)}</td>
+            <td style="padding: 8px 10px; color: #475569; font-size: 0.85rem;">${new Date(f.uploadedAt).toLocaleDateString('de-DE')}</td>
+            <td style="padding: 8px 10px; font-size: 0.85rem; color: #1e293b;">${notesMap[f.id] ? this.escapeHtml(notesMap[f.id]) : '<span style="color:#94a3b8;">—</span>'}</td>
+          </tr>
+        `).join('')
+      : `<tr><td colspan="4" style="padding: 10px; color: #64748b; text-align: center;">Keine Beweismittel in der Akte hinterlegt.</td></tr>`;
+
+    modalBody.innerHTML = `
+      <div class="official-letterhead-card" style="font-family: 'Georgia', 'Times New Roman', serif; font-size: 10.4pt; line-height: 1.5; color: #0f172a; padding: 18mm 20mm 16mm 24mm; position: relative; overflow: hidden;">
+        <img src="assets/logo.jpg" alt="" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 320px; height: 320px; border-radius: 50%; opacity: 0.04; pointer-events: none; z-index: 0;">
+        <div style="position: absolute; left: 6mm; top: 105mm; width: 5mm; border-top: 1px solid #94a3b8;"></div>
+        <div style="position: absolute; left: 6mm; top: 148.5mm; width: 7mm; border-top: 1px solid #94a3b8;"></div>
+
+        <div class="letterhead-header" style="position: relative; z-index: 1; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 3px;">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <img src="assets/logo.jpg" alt="Kanzlei Logo" style="width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 1.5px solid #b8862d;">
+            <div>
+              <div class="letterhead-firm-title" style="font-size: 1.25rem; letter-spacing: 0.04em;">KANZLEI DR. JUR. LARS BAUMANN</div>
+              <div class="letterhead-firm-sub" style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 0.78rem;">Rechtsanwalt • Fachanwalt für Strafrecht & Zivilrecht</div>
+              <div class="letterhead-firm-sub" style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 0.76rem;">Kurfürstendamm 182 • 10707 Berlin • Tel: 907-999-3919</div>
+            </div>
+          </div>
+          <div style="text-align: right; font-family: 'Segoe UI', Arial, sans-serif;">
+            <div style="font-size: 0.92rem; font-weight: 700; color: #1e3a8a;">AZ: ${c.az}</div>
+            <div style="font-size: 0.78rem; color: #64748b;">Stand: ${dateNow}</div>
+            ${c.securityLevel === 'vs' ? `<div style="display: inline-block; margin-top: 5px; padding: 2px 8px; border: 1.5px solid #dc2626; color: #dc2626; font-size: 0.68rem; font-weight: 800;">VS § 203 StGB</div>` : ''}
+          </div>
+        </div>
+        <div style="border-top: 1px solid #b8862d; margin-bottom: 18px; position: relative; z-index: 1;"></div>
+
+        <h2 style="text-align: center; font-size: 1.3rem; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 18px 0; position: relative; z-index: 1;">
+          Verteidigungskonvolut &amp; Handakte
+        </h2>
+
+        <div style="background: #f8fafc; border-left: 3px solid #1e3a8a; padding: 10px 14px; margin-bottom: 18px; font-family: 'Segoe UI', Arial, sans-serif; font-size: 9pt; line-height: 1.6; position: relative; z-index: 1;">
+          <strong>Mandant:</strong> ${this.escapeHtml(c.clientName)}${c.clientPhone ? ` (Tel: ${this.escapeHtml(c.clientPhone)})` : ''} &nbsp;|&nbsp;
+          <strong>Gegner / Behörde:</strong> ${this.escapeHtml(c.opponent)}<br>
+          <strong>Rechtsgebiet:</strong> ${this.escapeHtml(c.caseType)} &nbsp;|&nbsp;
+          <strong>Status:</strong> ${this.escapeHtml(c.status)} &nbsp;|&nbsp;
+          <strong>Tatdatum / Ort:</strong> ${this.escapeHtml(c.incidentDate || '—')}
+        </div>
+
+        <div style="position: relative; z-index: 1;">
+          <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 0 0 8px 0; color: #1e3a8a;">I. Sachverhalt &amp; Mandantenbegehren</h3>
+          <p style="margin: 0 0 10px 0; text-align: justify;">${this.escapeHtml(c.description || 'Kein Sachverhalt hinterlegt.').replace(/\n/g, '<br>')}</p>
+          ${c.demands ? `<p style="margin: 0 0 14px 0;"><strong>Forderung / Ziel:</strong> ${this.escapeHtml(c.demands)}</p>` : ''}
+
+          <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 16px 0 8px 0; color: #1e3a8a;">II. Zeugen &amp; Beteiligte</h3>
+          <p style="margin: 0 0 14px 0;">${this.escapeHtml(c.witnesses || 'Keine Zeugen benannt.').replace(/\n/g, '<br>')}</p>
+
+          <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 16px 0 8px 0; color: #1e3a8a;">III. Beweismittelverzeichnis (${files.length} Anlagen)</h3>
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-family: 'Segoe UI', Arial, sans-serif; font-size: 8.6pt;">
+            <thead>
+              <tr style="background: #f1f5f9; border-bottom: 1.5px solid #0f172a; text-align: left;">
+                <th style="padding: 7px 10px; width: 55px;">Anl.</th>
+                <th style="padding: 7px 10px;">Bezeichnung / Datei</th>
+                <th style="padding: 7px 10px; width: 95px;">Datum</th>
+                <th style="padding: 7px 10px;">Notizen / Beweiswert</th>
+              </tr>
+            </thead>
+            <tbody>${evidenceRows}</tbody>
+          </table>
+
+          ${c.notes ? `
+            <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 16px 0 8px 0; color: #1e3a8a;">IV. Interne Verteidigungsstrategie &amp; Vermerke</h3>
+            <p style="margin: 0 0 14px 0; text-align: justify;">${this.escapeHtml(c.notes).replace(/\n/g, '<br>')}</p>
+          ` : ''}
+        </div>
+
+        <div class="letterhead-footer-sign" style="margin-top: 24px; position: relative; z-index: 1;">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+            <img src="assets/logo.jpg" alt="Kanzleisiegel" style="width: 82px; height: 82px; border-radius: 50%; object-fit: cover; border: 2px solid #b8862d; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);">
+            <span style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; font-weight: 600;">Kanzleisiegel</span>
+          </div>
+          <div class="signature-block">
+            <div class="signature-svg">Dr. Lars Baumann</div>
+            <div style="font-size: 0.85rem; font-weight: 600; color: #334155; margin-top: 4px;">
+              Dr. jur. Lars Baumann<br>
+              Rechtsanwalt • Fachanwalt für Strafrecht
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 24px; padding-top: 10px; border-top: 1px solid #cbd5e1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-family: 'Segoe UI', Arial, sans-serif; font-size: 6.8pt; color: #64748b; line-height: 1.45; position: relative; z-index: 1;">
+          <div><strong style="color: #334155;">Kanzlei Dr. jur. Lars Baumann</strong><br>Kurfürstendamm 182<br>10707 Berlin</div>
+          <div><strong style="color: #334155;">Kontakt &amp; beA</strong><br>Tel: 907-999-3919<br>baumann@kanzlei-berlin-strafrecht.de</div>
+          <div><strong style="color: #334155;">Zulassung &amp; Kammer</strong><br>Rechtsanwaltskammer Berlin<br>Fachanwalt für Strafrecht • Gerichtsstand Berlin</div>
+        </div>
+      </div>
+    `;
+
+    const safeAz = (c.az || 'Akte').replace(/[^a-zA-Z0-9_-]/g, '-');
+    document.title = `Verteidigungskonvolut_${safeAz}`;
     this.openModal('modalOfficialDocument');
   }
 
