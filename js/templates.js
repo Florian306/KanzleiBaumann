@@ -108,24 +108,27 @@ Rechtsanwalt`;
 
   getAkteneinsicht(c, dateNow) {
     return `An die
-Staatsanwaltschaft Berlin / Polizei Berlin
+Staatsanwaltschaft Berlin
+Turmstraße 91, 10559 Berlin
 
 Berlin, den ${dateNow}
 Unser Zeichen: ${c.az}
 
 In dem Ermittlungsverfahren gegen
 ${c.clientName}
-wegen: ${c.caseType}
+wegen ${c.caseType}
 
-zeige ich an, dass ich den Beschuldigten vertrete. Eine auf mich lautende Vollmacht wird versichert.
+Sehr geehrte Damen und Herren,
 
-Namens und im Auftrag meines Mandanten beantrage ich gemäß § 147 StPO
+hiermit zeige ich an, dass ich die rechtlichen Interessen des oben genannten Beschuldigten vertrete. Eine auf mich lautende Strafprozessvollmacht wird anwaltlich versichert.
 
-    vollständige Akteneinsicht
+Namens und im Auftrag meines Mandanten beantrage ich gemäß § 147 Abs. 1 StPO die Gewährung von
 
-in die gesamten Ermittlungsakten einschließlich sämtlicher Beiakten, Beweismittelverzeichnisse sowie etwaiger Video- und Audioaufzeichnungen.
+    vollständiger Akteneinsicht
 
-Bis zur Gewährung der Akteneinsicht wird mein Mandant von seinem Aussageverweigerungsrecht Gebrauch machen.
+in sämtliche Ermittlungsakten einschließlich etwaiger Beiakten, Beweismittelverzeichnisse sowie vorhandener Bild- und Tonaufzeichnungen. Ich bitte um Übersendung der Akten an meine Kanzleianschrift oder um Bereitstellung über das besondere elektronische Anwaltspostfach (beA).
+
+Mein Mandant macht bis auf Weiteres von seinem gesetzlichen Aussageverweigerungsrecht gemäß § 136 Abs. 1 Satz 2 StPO Gebrauch. Eine etwaige Einlassung bleibt einem gesonderten Schriftsatz nach erfolgter Akteneinsicht vorbehalten.
 
 Mit freundlichen Grüßen
 Dr. jur. Lars Baumann
@@ -134,18 +137,20 @@ Rechtsanwalt`;
 
   getVerteidigungsanzeige(c, dateNow) {
     return `An das
-Amtsgericht Tiergarten / Landgericht Berlin
+Amtsgericht Tiergarten
+Turmstraße 91, 10559 Berlin
 
 Berlin, den ${dateNow}
 Unser Zeichen: ${c.az}
 
-Strafsache gegen: ${c.clientName}
-Gegner / Behörde: ${c.opponent}
-Vorwurf: ${c.caseType}
+In der Strafsache gegen
+${c.clientName}
 
-Hiermit zeige ich die Verteidigung des oben genannten Mandanten an. Die ordnungsgemäße Bevollmächtigung wird anwaltlich versichert.
+Sehr geehrte Damen und Herren,
 
-Es wird beantragt, sämtliche Zustellungen und gerichtlichen Verfügungen ab sofort ausschließlich an meine Kanzlei zu richten.
+in vorbezeichneter Angelegenheit zeige ich die Verteidigung des oben genannten Mandanten an. Die ordnungsgemäße Bevollmächtigung wird anwaltlich versichert.
+
+Es wird beantragt, sämtliche gerichtlichen Verfügungen, Ladungen und Zustellungen ab sofort gemäß § 145a StPO ausschließlich an meine Kanzlei zu richten.
 
 Mit freundlichen Grüßen
 Dr. jur. Lars Baumann
@@ -154,7 +159,8 @@ Rechtsanwalt`;
 
   getEinspruch(c, dateNow) {
     return `An das
-Amtsgericht Tiergarten / Bußgeldstelle Berlin
+Amtsgericht Tiergarten
+Turmstraße 91, 10559 Berlin
 
 Berlin, den ${dateNow}
 Unser Zeichen: ${c.az}
@@ -162,13 +168,15 @@ Unser Zeichen: ${c.az}
 In der Sache: ${c.clientName} ./. ${c.opponent}
 Gegenstand: ${c.caseType}
 
-Namens und in Vollmacht meines Mandanten lege ich gegen den ergangenen Strafbefehl / Bußgeldbescheid form- und fristgerecht
+Sehr geehrte Damen und Herren,
+
+namens und in Vollmacht meines Mandanten lege ich gegen den ergangenen Strafbefehl / Bußgeldbescheid form- und fristgerecht gemäß § 410 Abs. 1 StPO (bzw. § 67 OWiG)
 
     EINSPRUCH
 
 ein.
 
-Die Begründung des Einspruchs bleibt einem gesonderten Schriftsatz nach erfolgter Akteneinsicht gemäß § 147 StPO vorbehalten.
+Gleichzeitig beantrage ich gemäß § 147 StPO vollständige Akteneinsicht. Die Begründung des Einspruchs bleibt einem gesonderten Schriftsatz nach Einsichtnahme in die Ermittlungsakte vorbehalten.
 
 Mit freundlichen Grüßen
 Dr. jur. Lars Baumann

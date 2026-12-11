@@ -163,12 +163,12 @@ class KanzleiApp {
           <h3 class="fee-group-title">${group.title}</h3>
           <div class="fees-grid">
             ${group.items.map(item => {
-              const val = this.fees[item.id] || 0;
-              let displayPrice = formatEuro(val);
-              if (item.isPercent) displayPrice = `+${val} %`;
-              else if (item.suffix) displayPrice = `${formatEuro(val)}${item.suffix}`;
+        const val = this.fees[item.id] || 0;
+        let displayPrice = formatEuro(val);
+        if (item.isPercent) displayPrice = `+${val} %`;
+        else if (item.suffix) displayPrice = `${formatEuro(val)}${item.suffix}`;
 
-              return `
+        return `
                 <div class="fee-card ${item.highlight ? 'highlight' : ''}">
                   <div class="fee-card-top">
                     <span class="fee-category-badge">${item.badge}</span>
@@ -178,7 +178,7 @@ class KanzleiApp {
                   <div class="fee-card-price" id="fee-${item.id}">${displayPrice}</div>
                 </div>
               `;
-            }).join('')}
+      }).join('')}
           </div>
         </div>
       `;
@@ -564,10 +564,10 @@ class KanzleiApp {
       </div>
       <div class="pub-files-chips">
         ${this.pubSelectedFiles.map((file, idx) => {
-          let icon = '📄';
-          if (file.type.startsWith('image/')) icon = '📸';
-          else if (file.type.startsWith('video/')) icon = '🎥';
-          return `
+      let icon = '📄';
+      if (file.type.startsWith('image/')) icon = '📸';
+      else if (file.type.startsWith('video/')) icon = '🎥';
+      return `
             <div class="pub-file-chip">
               <span class="pub-chip-icon">${icon}</span>
               <span class="pub-chip-name" title="${this.escapeHtml(file.name)}">${this.escapeHtml(file.name)}</span>
@@ -575,7 +575,7 @@ class KanzleiApp {
               <button type="button" class="pub-chip-remove" onclick="app.removePubFile(${idx})">✕</button>
             </div>
           `;
-        }).join('')}
+    }).join('')}
       </div>
     `;
   }
@@ -682,7 +682,7 @@ class KanzleiApp {
     const descBox = document.getElementById('successModalDesc');
     if (azBox) azBox.textContent = newAz;
     if (descBox) {
-      const attachInfo = attachedFilesCount > 0 
+      const attachInfo = attachedFilesCount > 0
         ? `<br><br>Es wurden <strong>${attachedFilesCount} Beweismittel (Fotos/Videos/Dokumente)</strong> revisionssicher in Ihrer Akte hinterlegt.`
         : '';
       descBox.innerHTML = `Ihre Akte für <strong>${this.escapeHtml(clientName)}</strong> wurde verbindlich im Berliner Kanzleiregister aufgenommen.${attachInfo}<br><br>Es gilt die Kanzleiordnung („Wer zuerst kommt, mahlt zuerst“). Wir setzen uns unter <strong>${this.escapeHtml(clientPhone)}</strong> mit Ihnen in Verbindung.`;
@@ -1233,12 +1233,12 @@ class KanzleiApp {
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px;">
             <div id="pleadingStats" style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">
               ${(() => {
-                const txt = (c.schriftsatz || '').trim();
-                const words = txt ? txt.split(/\s+/).length : 0;
-                const chars = txt.length;
-                const pages = Math.max(1, Math.ceil(chars / 1800));
-                return `${words} Wörter • ${chars} Zeichen • ca. ${pages} Seite${pages > 1 ? 'n' : ''}`;
-              })()}
+        const txt = (c.schriftsatz || '').trim();
+        const words = txt ? txt.split(/\s+/).length : 0;
+        const chars = txt.length;
+        const pages = Math.max(1, Math.ceil(chars / 1800));
+        return `${words} Wörter • ${chars} Zeichen • ca. ${pages} Seite${pages > 1 ? 'n' : ''}`;
+      })()}
             </div>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
               <button class="btn btn-secondary" onclick="app.attachPleadingToCase('${c.id}')" title="Aktuellen Schriftsatz mit Zeitstempel in der Akten-Historie ablegen">
@@ -1507,7 +1507,7 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
       .map(block => {
         const escaped = this.escapeHtml(block).replace(/\n/g, '<br>');
         if (/^\s{2,}/.test(block) || /^(EINSPRUCH|vollständige Akteneinsicht|BESCHWERDE|ANTRAG)/i.test(block)) {
-          return `<div style="margin: 16px 0; padding: 10px 18px; background: #f8fafc; border-left: 3px solid #1e3a8a; font-weight: 700; text-align: center; letter-spacing: 0.04em;">${escaped}</div>`;
+          return `<div style="margin: 14px 0 14px 48px; font-weight: 700; letter-spacing: 0.02em;">${escaped}</div>`;
         }
         if (/^(In der Sache:|Strafsache gegen:|Gegenstand:|Wegen:|Vorwurf:)/i.test(block)) {
           return `<div style="margin: 0 0 14px 0; padding: 10px 14px; background: #f8fafc; border-left: 3px solid #b8862d; font-size: 0.94rem; line-height: 1.5;"><strong>${escaped}</strong></div>`;
@@ -1604,7 +1604,7 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
     if (confirm(`Achtung: Akte ${c.az} (${c.clientName}) unwiderruflich vernichten? Alle Notizen und Beweise werden gelöscht.`)) {
       this.cases = this.cases.filter(item => item.id !== caseId);
       this.saveCases();
-      fetch(`/api/cases?id=${encodeURIComponent(caseId)}`, { method: 'DELETE' }).catch(() => {});
+      fetch(`/api/cases?id=${encodeURIComponent(caseId)}`, { method: 'DELETE' }).catch(() => { });
       this.showToast(`Akte ${c.az} vernichtet.`, 'info');
       this.navigate('dashboard');
     }
@@ -1619,7 +1619,7 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
     if (entered === 'LEEREN') {
       this.cases = [];
       this.saveCases();
-      fetch('/api/cases?id=ALL', { method: 'DELETE' }).catch(() => {});
+      fetch('/api/cases?id=ALL', { method: 'DELETE' }).catch(() => { });
       this.renderCasesTable();
       this.updateMetrics();
       this.showToast('Alle Akten wurden vollständig aus dem Register entfernt.', 'success');
