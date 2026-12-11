@@ -996,6 +996,9 @@ class KanzleiApp {
         </div>
 
         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="app.exportPowerOfAttorney('${c.id}')" title="Straf- / Zivilprozessvollmacht als PDF erstellen">
+            ✍️ Vollmacht (PDF)
+          </button>
           ${c.securityLevel === 'vs' ? `
             <button type="button" class="btn btn-secondary btn-sm" onclick="app.toggleRedaction('${c.id}')" style="border-color: rgba(239, 68, 68, 0.45);">
               ${(this.unredactedCases && this.unredactedCases.has(c.id)) ? '🔒 Schwärzen' : '👁️ Entschwärzen'}
@@ -1602,6 +1605,103 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
       </div>
     `;
 
+    const safeAz = (c.az || 'Akte').replace(/[^a-zA-Z0-9_-]/g, '-');
+    document.title = `Schriftsatz_${safeAz}`;
+    this.openModal('modalOfficialDocument');
+  }
+
+  exportPowerOfAttorney(caseId) {
+    const c = this.cases.find(item => item.id === caseId);
+    if (!c) return;
+    const modalBody = document.getElementById('officialDocContent');
+    if (!modalBody) return;
+
+    const dateNow = new Date().toLocaleDateString('de-DE');
+    const isCriminal = (c.caseType || '').toLowerCase().includes('straf') || (c.caseType || '').toLowerCase().includes('polizei');
+
+    modalBody.innerHTML = `
+      <div class="official-letterhead-card" style="font-family: 'Georgia', 'Times New Roman', serif; font-size: 10.6pt; line-height: 1.55; color: #0f172a; padding: 18mm 20mm 16mm 24mm; position: relative; overflow: hidden;">
+        <img src="assets/logo.jpg" alt="" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 320px; height: 320px; border-radius: 50%; opacity: 0.04; pointer-events: none; z-index: 0;">
+        <div style="position: absolute; left: 6mm; top: 105mm; width: 5mm; border-top: 1px solid #94a3b8;"></div>
+        <div style="position: absolute; left: 6mm; top: 148.5mm; width: 7mm; border-top: 1px solid #94a3b8;"></div>
+
+        <div class="letterhead-header" style="position: relative; z-index: 1; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 3px;">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <img src="assets/logo.jpg" alt="Kanzlei Logo" style="width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 1.5px solid #b8862d;">
+            <div>
+              <div class="letterhead-firm-title" style="font-size: 1.25rem; letter-spacing: 0.04em;">KANZLEI DR. JUR. LARS BAUMANN</div>
+              <div class="letterhead-firm-sub" style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 0.78rem;">Rechtsanwalt • Fachanwalt für Strafrecht & Zivilrecht</div>
+              <div class="letterhead-firm-sub" style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 0.76rem;">Kurfürstendamm 182 • 10707 Berlin • Tel: 907-999-3919</div>
+            </div>
+          </div>
+          <div style="text-align: right; font-family: 'Segoe UI', Arial, sans-serif;">
+            <div style="font-size: 0.92rem; font-weight: 700; color: #1e3a8a;">AZ: ${c.az}</div>
+            <div style="font-size: 0.78rem; color: #64748b;">Berlin, den ${dateNow}</div>
+          </div>
+        </div>
+        <div style="border-top: 1px solid #b8862d; margin-bottom: 22px; position: relative; z-index: 1;"></div>
+
+        <h2 style="text-align: center; font-size: 1.35rem; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 18px 0; color: #0f172a; position: relative; z-index: 1;">
+          ${isCriminal ? 'Strafprozessvollmacht' : 'Prozess- & Vertretungsvollmacht'}
+        </h2>
+
+        <div style="background: #f8fafc; border-left: 3px solid #b8862d; padding: 12px 16px; margin-bottom: 18px; font-size: 0.95rem; position: relative; z-index: 1;">
+          <strong>Vollmachtgeber (Mandant):</strong> ${this.escapeHtml(c.clientName)}${c.clientPhone ? ` (Tel: ${this.escapeHtml(c.clientPhone)})` : ''}<br>
+          <strong>Gegen / Behörde:</strong> ${this.escapeHtml(c.opponent)}<br>
+          <strong>Angelegenheit:</strong> ${this.escapeHtml(c.caseType)} (Aktenzeichen: ${c.az})
+        </div>
+
+        <div style="text-align: justify; position: relative; z-index: 1;">
+          <p style="margin: 0 0 12px 0;">
+            Hiermit wird <strong>Herrn Rechtsanwalt Dr. jur. Lars Baumann</strong>, Kurfürstendamm 182, 10707 Berlin, in der oben bezeichneten Angelegenheit umfassende Vollmacht zur außergerichtlichen und gerichtlichen Vertretung und Verteidigung in allen Instanzen erteilt.
+          </p>
+          <p style="margin: 0 0 12px 0;">
+            Die Vollmacht umfasst insbesondere die Befugnis zur Akteneinsicht (§ 147 StPO), zur Entgegennahme von Zustellungen und Ladungen (§ 145a StPO, § 81 ZPO), zur Stellung von Anträgen, Rechtsmitteln und Rechtsbehelfen, zur Abgabe und Entgegennahme von Willenserklärungen sowie zum Abschluss von Vergleichen und zur Unterbevollmächtigung.
+          </p>
+          <p style="margin: 0 0 24px 0;">
+            Der Vollmachtgeber wurde über die anwaltliche Gebührenordnung sowie die geltende Schweigepflicht gemäß § 203 StGB belehrt.
+          </p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 34px; position: relative; z-index: 1;">
+          <div>
+            <div style="border-bottom: 1px solid #334155; height: 42px;"></div>
+            <div style="font-size: 0.8rem; color: #475569; margin-top: 6px;">
+              Berlin, den ${dateNow}<br>
+              <strong>Unterschrift Mandant (${this.escapeHtml(c.clientName)})</strong>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end;">
+            <div class="signature-svg" style="line-height: 1;">Dr. Lars Baumann</div>
+            <div style="border-top: 1px solid #334155; width: 100%; text-align: right; font-size: 0.8rem; color: #475569; padding-top: 6px; margin-top: 4px;">
+              <strong>Dr. jur. Lars Baumann</strong><br>
+              Rechtsanwalt (Vollmacht angenommen)
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 28px; padding-top: 10px; border-top: 1px solid #cbd5e1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-family: 'Segoe UI', Arial, sans-serif; font-size: 6.8pt; color: #64748b; line-height: 1.45; position: relative; z-index: 1;">
+          <div>
+            <strong style="color: #334155;">Kanzlei Dr. jur. Lars Baumann</strong><br>
+            Kurfürstendamm 182<br>
+            10707 Berlin
+          </div>
+          <div>
+            <strong style="color: #334155;">Kontakt &amp; beA</strong><br>
+            Tel: 907-999-3919<br>
+            baumann@kanzlei-berlin-strafrecht.de
+          </div>
+          <div>
+            <strong style="color: #334155;">Zulassung &amp; Kammer</strong><br>
+            Rechtsanwaltskammer Berlin<br>
+            Fachanwalt für Strafrecht • Gerichtsstand Berlin
+          </div>
+        </div>
+      </div>
+    `;
+
+    const safeAz = (c.az || 'Akte').replace(/[^a-zA-Z0-9_-]/g, '-');
+    document.title = `Vollmacht_${safeAz}`;
     this.openModal('modalOfficialDocument');
   }
 
@@ -1950,6 +2050,9 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
   closeModal(modalId) {
     const m = document.getElementById(modalId);
     if (m) m.classList.remove('active');
+    if (modalId === 'modalOfficialDocument') {
+      document.title = 'Kanzlei Dr. jur. Lars Baumann • Strafrecht & Zivilrecht Berlin';
+    }
   }
 
   showToast(message, type = 'info') {

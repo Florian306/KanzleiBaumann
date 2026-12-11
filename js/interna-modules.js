@@ -430,6 +430,28 @@ const InternaModules = {
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
 
+    const overdueCount = list.filter(item => {
+      if (item.status === 'Bezahlt' || !item.dueDate || item.dueDate === 'Sofort') return false;
+      const p = item.dueDate.split('.');
+      if (p.length !== 3) return false;
+      return new Date(Number(p[2]), Number(p[1]) - 1, Number(p[0])) < todayStart;
+    }).length;
+
+    const alertEl = document.getElementById('dashDeadlineAlert');
+    if (alertEl) {
+      if (overdueCount > 0) {
+        alertEl.style.display = 'block';
+        alertEl.innerHTML = `
+          <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); border-left: 4px solid #ef4444; color: #fecaca; padding: 10px 16px; border-radius: 8px; font-size: 0.86rem; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+            <div><strong>⚠️ Fristen-Hinweis:</strong> ${overdueCount === 1 ? '1 offene Rechnung ist überfällig.' : `${overdueCount} offene Rechnungen sind überfällig.`}</div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="InternaModules.switchDashboardTab('finanzen', document.querySelectorAll('.dash-tab-btn')[2])">Rechnungen prüfen</button>
+          </div>
+        `;
+      } else {
+        alertEl.style.display = 'none';
+      }
+    }
+
     container.innerHTML = filtered.map((item, idx) => {
       const invNo = item.invoiceNo || `RE-2026-${String(101 + idx).padStart(3, '0')}`;
       let isOverdue = false;
@@ -603,6 +625,8 @@ const InternaModules = {
       </div>
     `;
 
+    const safeClient = (item.client || 'Mandant').replace(/[^a-zA-Z0-9_-]/g, '_');
+    document.title = `Rechnung_${invNo}_${safeClient}`;
     app.openModal('modalOfficialDocument');
   },
 
