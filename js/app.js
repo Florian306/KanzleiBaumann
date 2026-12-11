@@ -868,8 +868,8 @@ class KanzleiApp {
         </td>
         <td>
           ${c.securityLevel === 'vs'
-            ? `<span class="redacted-bar" title="Verschlusssache (VS § 203 StGB)">██████████</span><br><small><span class="redacted-bar">████████</span></small>`
-            : `<strong style="color: var(--text-main);">${this.escapeHtml(c.clientName)}</strong><br><small style="color: var(--text-dark);">${this.escapeHtml(c.clientPhone)}</small>`}
+          ? `<span class="redacted-bar" title="Verschlusssache (VS § 203 StGB)">██████████</span><br><small><span class="redacted-bar">████████</span></small>`
+          : `<strong style="color: var(--text-main);">${this.escapeHtml(c.clientName)}</strong><br><small style="color: var(--text-dark);">${this.escapeHtml(c.clientPhone)}</small>`}
         </td>
         <td>${c.securityLevel === 'vs' ? `<span class="redacted-bar" title="Verschlusssache">████████</span>` : this.escapeHtml(c.opponent)}</td>
         <td><span style="font-size: 0.85rem; font-weight: 500; color: var(--text-muted);">${c.caseType}</span></td>
@@ -1489,7 +1489,7 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
         if (!block) return false;
         if (/^(Berlin,\s*den\s|Unser Zeichen:)/i.test(block)) return false;
         if (/^(Mit (freundlichen Grüßen|vorzüglicher Hochachtung)|Dr\. jur\. Lars Baumann|Rechtsanwalt)/i.test(block)) return false;
-        if (/^(In der Sache:|Strafsache gegen:|Gegenstand:|Wegen:|Vorwurf:)/i.test(block)) return false;
+        if (/^(In der Sache:|In dem Ermittlungsverfahren|Strafsache gegen:|Gegenstand:|Wegen:|Vorwurf:)/i.test(block)) return false;
         return true;
       });
 
@@ -1535,9 +1535,18 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
         </div>
 
         ${recipientHtml ? `
-          <div style="margin: 18px 0 22px 0;">
-            <div style="font-size: 0.7rem; color: #64748b; text-decoration: underline; margin-bottom: 4px;">Kanzlei Dr. jur. Lars Baumann • Kurfürstendamm 182 • 10707 Berlin</div>
-            <div style="font-size: 0.98rem; font-weight: 600; color: #0f172a; line-height: 1.45;">${recipientHtml}</div>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin: 18px 0 22px 0;">
+            <div>
+              <div style="font-size: 0.7rem; color: #64748b; text-decoration: underline; margin-bottom: 4px;">Kanzlei Dr. jur. Lars Baumann • Kurfürstendamm 182 • 10707 Berlin</div>
+              <div style="font-size: 0.98rem; font-weight: 600; color: #0f172a; line-height: 1.45;">${recipientHtml}</div>
+            </div>
+            <div style="min-width: 210px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 12px; font-size: 0.76rem; color: #334155; line-height: 1.55;">
+              <div><strong>Unser Zeichen:</strong> <span style="font-family: var(--font-mono); color: #1e3a8a;">${c.az}</span></div>
+              <div><strong>Bearbeiter:</strong> Dr. jur. Lars Baumann</div>
+              <div><strong>Durchwahl:</strong> 907-999-3919</div>
+              <div><strong>Datum:</strong> ${dateNow}</div>
+              <div style="color: #1e3a8a; font-weight: 600; margin-top: 2px;">✉ Versand via beA</div>
+            </div>
           </div>
         ` : ''}
 
@@ -1556,7 +1565,10 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
             <div class="signature-svg">Dr. Lars Baumann</div>
             <div style="font-size: 0.85rem; font-weight: 600; color: #334155; margin-top: 4px;">
               Dr. jur. Lars Baumann<br>
-              Rechtsanwalt
+              Rechtsanwalt • Fachanwalt für Strafrecht
+            </div>
+            <div style="font-size: 0.7rem; color: #059669; font-weight: 600; margin-top: 3px;">
+              ✓ Qualifizierte elektronische Signatur (§ 32a StPO)
             </div>
           </div>
         </div>
