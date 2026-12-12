@@ -3278,6 +3278,38 @@ body {
   letter-spacing: 0.03em;
 }
 
+/* Clean, structured Honorarordnung layout */
+.fees-sections-container {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)) !important;
+  gap: 20px !important;
+}
+
+.fee-group-card {
+  padding: 22px 24px !important;
+  border-top: 2px solid rgba(197, 160, 89, 0.4) !important;
+}
+
+.fee-group-card h3 {
+  font-size: 1.05rem !important;
+  color: #dfbe78 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  padding-bottom: 10px !important;
+  margin-bottom: 12px !important;
+}
+
+.fee-row,
+.fee-item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  padding: 10px 0 !important;
+  background: transparent !important;
+}
+
+.fee-row:last-child,
+.fee-item:last-child {
+  border-bottom: none !important;
+}
+
 .rich-editor-wrap {
   margin-top: 8px;
   width: 100%;

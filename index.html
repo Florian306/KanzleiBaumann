@@ -41,8 +41,8 @@
 
       <div class="nav-links">
         <button class="nav-btn active" id="nav-portal" onclick="app.navigate('portal')">Kanzlei</button>
-        <button class="nav-btn" id="nav-fees" onclick="app.scrollToSection('gebuehren')">Gebührenordnung</button>
-        <button class="nav-btn" id="nav-faq" onclick="app.scrollToSection('faq')">FAQ</button>
+        <button class="nav-btn" id="nav-fees" onclick="app.navigate('fees')">Gebührenordnung</button>
+        <button class="nav-btn" id="nav-ordnung" onclick="app.navigate('ordnung')">Kanzleiordnung &amp; FAQ</button>
         <button class="nav-btn" id="nav-tracker" onclick="app.navigate('tracker')">Aktenstatus</button>
         <button class="nav-btn" id="nav-submit" onclick="app.navigate('submit')">Mandat anfragen</button>
         <button class="nav-btn btn-internal" id="nav-dashboard" onclick="app.openInternalPortal()">Kanzlei-Interna</button>
@@ -129,66 +129,6 @@
         </div>
       </section>
 
-      <!-- ================= OFFENE GEBÜHRENORDNUNG ================= -->
-      <section class="content-block bg-slate" id="gebuehren">
-        <div class="section-header">
-          <span class="section-eyebrow">TRANSPARENZ, FAIRNESS & KLARE VERHÄLTNISSE</span>
-          <h2>⚖️ Offizielle Honorarordnung — Kanzlei Dr. jur. Lars Baumann</h2>
-          <p
-            style="color: var(--text-muted); font-size: 0.95rem; margin-top: 8px; max-width: 780px; margin-left: auto; margin-right: auto;">
-            Die Inanspruchnahme unserer anwaltlichen Leistungen erfolgt auf Basis der folgenden verbindlichen
-            Gebührenordnung. Feste Pauschalen pro Leistung nach Mandatsannahme — keine versteckten Stundensätze.
-          </p>
-          <div class="rule-divider"></div>
-        </div>
-
-        <!-- Dynamisch gerendert aus js/fees-data.js -->
-        <div class="fees-sections-container" id="feesDynamicContainer"></div>
-      </section>
-
-      <!-- ================= HÄUFIG GESTELLTE FRAGEN (FAQ) ================= -->
-      <!-- ÖFFENTLICHE KANZLEIORDNUNG -->
-      <section class="content-block" id="kanzleiordnung" style="margin-top: 32px;">
-        <div class="section-header">
-          <div class="section-kicker">VERBINDLICHE GRUNDSÄTZE</div>
-          <h2>§ Kanzleiordnung &amp; Mandatsbedingungen</h2>
-          <p class="section-sub">Transparente Regeln für Mandanten, Vertraulichkeit und Zusammenarbeit mit der Kanzlei Dr. jur. Lars Baumann.</p>
-        </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 20px;">
-          <div class="service-card" style="padding: 20px;">
-            <h4 style="color: var(--accent-gold-light); margin: 0 0 8px 0;">§ 1 Mandatsübernahme &amp; Schweigepflicht</h4>
-            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin: 0;">Ein Mandatsverhältnis kommt erst durch ausdrückliche Bestätigung der Kanzlei zustande. Sämtliche Gespräche, Unterlagen und Daten unterliegen ab dem ersten Kontakt der strengen gesetzlichen Schweigepflicht gemäß § 203 StGB.</p>
-          </div>
-          <div class="service-card" style="padding: 20px;">
-            <h4 style="color: var(--accent-gold-light); margin: 0 0 8px 0;">§ 2 Erreichbarkeit &amp; Eilfälle</h4>
-            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin: 0;">Reguläre Anfragen werden über das digitale Mandantenportal bearbeitet. In strafrechtlichen Eilfällen (Festnahme, Durchsuchung, Haftbefehl) ist die Kanzlei telefonisch unter <strong>907-999-3919</strong> erreichbar.</p>
-          </div>
-          <div class="service-card" style="padding: 20px;">
-            <h4 style="color: var(--accent-gold-light); margin: 0 0 8px 0;">§ 3 Vergütung &amp; Zahlungsmodalitäten</h4>
-            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin: 0;">Die Abrechnung erfolgt transparent nach unserer öffentlichen Gebührenordnung bzw. dem RVG. Zahlungen erfolgen ausschließlich per offizieller Überweisung unter Angabe der Rechnungsnummer; Barzahlungen sind ausgeschlossen.</p>
-          </div>
-          <div class="service-card" style="padding: 20px;">
-            <h4 style="color: var(--accent-gold-light); margin: 0 0 8px 0;">§ 4 Mitwirkung &amp; Wahrheitspflicht</h4>
-            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin: 0;">Eine effektive Verteidigung setzt vollständige und wahrheitsgemäße Angaben gegenüber dem Verteidiger voraus. Fristen, Ladungen und behördliche Schreiben sind der Kanzlei unverzüglich vorzulegen.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="content-block" id="faq">
-        <div class="section-header">
-          <span class="section-eyebrow">ANTWORTEN ZUR MANDATIERUNG</span>
-          <h2>Häufig gestellte Fragen (FAQ)</h2>
-          <p
-            style="color: var(--text-muted); font-size: 0.95rem; margin-top: 8px; max-width: 720px; margin-left: auto; margin-right: auto;">
-            Wichtige Hinweise zum Verfahrensablauf, Vernehmungen der Polizei Berlin und Notfalleinsätzen.
-          </p>
-          <div class="rule-divider"></div>
-        </div>
-
-        <!-- Dynamisch gerendert aus js/fees-data.js -->
-        <div class="faq-container" id="faqAccordionContainer"></div>
-      </section>
-
       <!-- CTA Banner -->
       <div class="cta-banner">
         <div class="cta-content">
@@ -212,6 +152,60 @@
           </button>
           <span class="cta-subnote">Kostenlose & unverbindliche Ersteinschätzung</span>
         </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW: GEBÜHRENORDNUNG ================= -->
+    <section id="view-fees" class="view-section">
+      <div class="content-block" style="max-width: 1080px; margin: 0 auto;">
+        <div class="section-header" style="margin-bottom: 28px;">
+          <span class="section-eyebrow">TRANSPARENZ &amp; KLARE VERHÄLTNISSE</span>
+          <h2>Offizielle Honorar- &amp; Gebührenordnung</h2>
+          <p style="color: var(--text-muted); font-size: 0.94rem; margin-top: 8px; max-width: 740px; margin-left: auto; margin-right: auto;">
+            Verbindliche Pauschalen nach Mandatsannahme — keine versteckten Stundensätze. Abrechnung ausschließlich per offizieller Überweisung.
+          </p>
+          <div class="rule-divider"></div>
+        </div>
+        <div class="fees-sections-container" id="feesDynamicContainer"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW: KANZLEIORDNUNG & FAQ ================= -->
+    <section id="view-ordnung" class="view-section">
+      <div class="content-block" style="max-width: 1080px; margin: 0 auto;">
+        <div class="section-header">
+          <span class="section-eyebrow">VERBINDLICHE GRUNDSÄTZE</span>
+          <h2>§ Kanzleiordnung &amp; Mandatsbedingungen</h2>
+          <p style="color: var(--text-muted); font-size: 0.94rem; margin-top: 8px; max-width: 740px; margin-left: auto; margin-right: auto;">
+            Klare Regeln für Mandanten, Vertraulichkeit und Zusammenarbeit mit der Kanzlei Dr. jur. Lars Baumann.
+          </p>
+          <div class="rule-divider"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 22px; margin-bottom: 48px;">
+          <div class="service-card" style="padding: 22px;">
+            <h4 style="color: var(--accent-gold-light); margin: 0 0 8px 0;">§ 1 Mandatsübernahme &amp; Schweigepflicht</h4>
+            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; margin: 0;">Ein Mandatsverhältnis kommt erst durch ausdrückliche Bestätigung der Kanzlei zustande. Sämtliche Gespräche, Unterlagen und Daten unterliegen ab dem ersten Kontakt der strengen gesetzlichen Schweigepflicht gemäß § 203 StGB.</p>
+          </div>
+          <div class="service-card" style="padding: 22px;">
+            <h4 style="color: var(--accent-gold-light); margin: 0 0 8px 0;">§ 2 Erreichbarkeit &amp; Eilfälle</h4>
+            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; margin: 0;">Reguläre Anfragen werden über das digitale Mandantenportal bearbeitet. In strafrechtlichen Eilfällen (Festnahme, Durchsuchung, Haftbefehl) ist die Kanzlei telefonisch unter <strong>907-999-3919</strong> erreichbar.</p>
+          </div>
+          <div class="service-card" style="padding: 22px;">
+            <h4 style="color: var(--accent-gold-light); margin: 0 0 8px 0;">§ 3 Vergütung &amp; Zahlungsmodalitäten</h4>
+            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; margin: 0;">Die Abrechnung erfolgt transparent nach unserer öffentlichen Gebührenordnung bzw. dem RVG. Zahlungen erfolgen ausschließlich per offizieller Überweisung unter Angabe der Rechnungsnummer; Barzahlungen sind ausgeschlossen.</p>
+          </div>
+          <div class="service-card" style="padding: 22px;">
+            <h4 style="color: var(--accent-gold-light); margin: 0 0 8px 0;">§ 4 Mitwirkung &amp; Wahrheitspflicht</h4>
+            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; margin: 0;">Eine effektive Verteidigung setzt vollständige und wahrheitsgemäße Angaben gegenüber dem Verteidiger voraus. Fristen, Ladungen und behördliche Schreiben sind der Kanzlei unverzüglich vorzulegen.</p>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <span class="section-eyebrow">MANDANTENINFORMATION &amp; ABLAUF</span>
+          <h2>Häufig gestellte Fragen (FAQ)</h2>
+          <div class="rule-divider"></div>
+        </div>
+        <div class="faq-container" id="faqAccordionContainer" style="margin-top: 20px;"></div>
       </div>
     </section>
 
