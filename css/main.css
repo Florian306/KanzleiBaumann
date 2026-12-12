@@ -3280,9 +3280,9 @@ body {
 
 /* Clean, structured Honorarordnung layout */
 .fees-sections-container {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)) !important;
-  gap: 20px !important;
+  display: block !important;
+  max-width: 860px !important;
+  margin: 0 auto !important;
 }
 
 .fee-group-card {
