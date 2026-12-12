@@ -32,34 +32,20 @@
   <nav class="main-navbar">
     <div class="nav-container">
       <a href="#" class="brand-logo" onclick="app.navigate('portal'); return false;">
-        <div class="brand-crest">
-          <div class="crest-shield">§</div>
-        </div>
+        <img src="assets/logo.jpg" alt="Kanzlei Dr. jur. Lars Baumann" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(197, 160, 89, 0.7);">
         <div class="brand-titles">
           <span class="brand-name">KANZLEI DR. JUR. LARS BAUMANN</span>
-          <span class="brand-sub">Kurfürstendamm 182, 10707 Berlin • Strafrecht & Zivilverfahren</span>
+          <span class="brand-sub">Kurfürstendamm 182, 10707 Berlin • Strafrecht &amp; Zivilverfahren</span>
         </div>
       </a>
 
       <div class="nav-links">
-        <button class="nav-btn active" id="nav-portal" onclick="app.navigate('portal')">
-          <span class="icon">🏛</span> Start & Kanzleiordnung
-        </button>
-        <button class="nav-btn" id="nav-fees" onclick="app.scrollToSection('gebuehren')">
-          <span class="icon">💶</span> Gebührenordnung
-        </button>
-        <button class="nav-btn" id="nav-faq" onclick="app.scrollToSection('faq')">
-          <span class="icon">❓</span> FAQ
-        </button>
-        <button class="nav-btn" id="nav-tracker" onclick="app.navigate('tracker')">
-          <span class="icon">🔍</span> Akteneinsicht / Status
-        </button>
-        <button class="nav-btn" id="nav-submit" onclick="app.navigate('submit')">
-          <span class="icon">✍</span> Fall einreichen
-        </button>
-        <button class="nav-btn btn-internal" id="nav-dashboard" onclick="app.openInternalPortal()">
-          <span class="icon">🔒</span> Kanzlei-Interna (Dr. Lars Baumann)
-        </button>
+        <button class="nav-btn active" id="nav-portal" onclick="app.navigate('portal')">Kanzlei</button>
+        <button class="nav-btn" id="nav-fees" onclick="app.scrollToSection('gebuehren')">Gebührenordnung</button>
+        <button class="nav-btn" id="nav-faq" onclick="app.scrollToSection('faq')">FAQ</button>
+        <button class="nav-btn" id="nav-tracker" onclick="app.navigate('tracker')">Aktenstatus</button>
+        <button class="nav-btn" id="nav-submit" onclick="app.navigate('submit')">Mandat anfragen</button>
+        <button class="nav-btn btn-internal" id="nav-dashboard" onclick="app.openInternalPortal()">Kanzlei-Interna</button>
       </div>
     </div>
   </nav>
