@@ -160,26 +160,29 @@ class KanzleiApp {
 
     const formatEuro = (num) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(num);
 
-    let html = '';
-    FEE_GROUPS.forEach(group => {
+    let html = '<div style="max-width: 860px; margin: 0 auto; background: #12151e; border: 1px solid rgba(255,255,255,0.07); border-top: 2px solid rgba(197, 160, 89, 0.5); border-radius: 10px; padding: 28px 32px;">';
+    FEE_GROUPS.forEach((group, gIdx) => {
       html += `
-        <div class="fee-group-block">
-          <h3 class="fee-group-title">${group.title}</h3>
-          <div class="fees-grid">
-            ${group.items.map(item => {
+        <div style="${gIdx > 0 ? 'margin-top: 30px;' : ''}">
+          <h3 style="font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.08em; color: #dfbe78; border-bottom: 1px solid rgba(197, 160, 89, 0.25); padding-bottom: 8px; margin: 0 0 6px 0;">
+            ${group.title}
+          </h3>
+          <div>
+            ${group.items.map((item, idx) => {
         const val = this.fees[item.id] || 0;
         let displayPrice = formatEuro(val);
         if (item.isPercent) displayPrice = `+${val} %`;
         else if (item.suffix) displayPrice = `${formatEuro(val)}${item.suffix}`;
 
         return `
-                <div class="fee-card ${item.highlight ? 'highlight' : ''}">
-                  <div class="fee-card-top">
-                    <span class="fee-category-badge">${item.badge}</span>
-                    <div class="fee-card-title">${item.title}</div>
-                    <div class="fee-card-desc">${item.desc}</div>
+                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 12px 4px; ${idx < group.items.length - 1 ? 'border-bottom: 1px solid rgba(255,255,255,0.05);' : ''}">
+                  <div>
+                    <div style="font-size: 0.95rem; font-weight: 600; color: #f1f5f9;">${item.title}</div>
+                    <div style="font-size: 0.82rem; color: #94a3b8; margin-top: 2px;">${item.desc}</div>
                   </div>
-                  <div class="fee-card-price" id="fee-${item.id}">${displayPrice}</div>
+                  <div id="fee-${item.id}" style="font-family: var(--font-mono); font-size: 0.98rem; font-weight: 700; color: #dfbe78; white-space: nowrap;">
+                    ${displayPrice}
+                  </div>
                 </div>
               `;
       }).join('')}
@@ -188,33 +191,11 @@ class KanzleiApp {
       `;
     });
 
-    // Add Policy Card
     html += `
-      <div class="fee-policy-card">
-        <div class="fee-policy-header">
-          <span class="fee-policy-icon">📋</span>
-          <div>
-            <h4>Vorschuss & Zahlungsmodalitäten</h4>
-            <p>Verbindliche Richtlinien für die Mandatsabwicklung</p>
-          </div>
-        </div>
-        <div class="fee-policy-grid">
-          <div class="policy-item">
-            <strong>Sonderfälle:</strong> Nicht explizit aufgeführte Leistungen werden unkompliziert im Rahmen einer erweiterten Rechtsberatung oder nach individuellem Aufwand berechnet.
-          </div>
-          <div class="policy-item">
-            <strong>Vorauszahlung / Vorschuss:</strong> Bei bestimmten Mandaten (insbesondere nächtlichen Einsätzen oder vor Gerichtsverhandlungen) kann eine Vorauszahlung vor Tätigkeitsbeginn erhoben werden.
-          </div>
-          <div class="policy-item full">
-            <strong>Zahlungsmittel:</strong> Die Entrichtung erfolgt ausschließlich per offizieller Rechnungsüberweisung an die Kanzlei. <u>Barzahlungen sind grundsätzlich ausgeschlossen.</u>
-          </div>
-        </div>
-        <div class="fee-policy-footer">
-          <span>Hinweis: Abrechnung erfolgt transparent als feste Pauschale pro Leistung nach Mandatsannahme. Keine versteckten Stundensätze.</span>
-          <strong style="color: var(--accent-gold-light);">Kanzleiinhaber Dr. jur. Lars Baumann</strong>
-        </div>
+      <div style="margin-top: 28px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.82rem; color: #94a3b8; line-height: 1.6;">
+        <strong style="color: #e2e8f0;">Hinweis zu Zahlungsmodalitäten:</strong> Alle genannten Beträge verstehen sich als feste Pauschalen inkl. 19 % gesetzl. USt. nach Mandatsannahme. Die Abrechnung erfolgt ausschließlich per offizieller Rechnungsüberweisung — Barzahlungen sind ausgeschlossen.
       </div>
-    `;
+    </div>`;
 
     container.innerHTML = html;
   }
