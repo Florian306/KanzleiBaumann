@@ -147,6 +147,33 @@
       </section>
 
       <!-- ================= HÄUFIG GESTELLTE FRAGEN (FAQ) ================= -->
+      <!-- ÖFFENTLICHE KANZLEIORDNUNG -->
+      <section class="content-block" id="kanzleiordnung" style="margin-top: 32px;">
+        <div class="section-header">
+          <div class="section-kicker">VERBINDLICHE GRUNDSÄTZE</div>
+          <h2>§ Kanzleiordnung &amp; Mandatsbedingungen</h2>
+          <p class="section-sub">Transparente Regeln für Mandanten, Vertraulichkeit und Zusammenarbeit mit der Kanzlei Dr. jur. Lars Baumann.</p>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 20px;">
+          <div class="service-card" style="padding: 20px;">
+            <h4 style="color: var(--accent-gold-light); margin: 0 0 8px 0;">§ 1 Mandatsübernahme &amp; Schweigepflicht</h4>
+            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin: 0;">Ein Mandatsverhältnis kommt erst durch ausdrückliche Bestätigung der Kanzlei zustande. Sämtliche Gespräche, Unterlagen und Daten unterliegen ab dem ersten Kontakt der strengen gesetzlichen Schweigepflicht gemäß § 203 StGB.</p>
+          </div>
+          <div class="service-card" style="padding: 20px;">
+            <h4 style="color: var(--accent-gold-light); margin: 0 0 8px 0;">§ 2 Erreichbarkeit &amp; Eilfälle</h4>
+            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin: 0;">Reguläre Anfragen werden über das digitale Mandantenportal bearbeitet. In strafrechtlichen Eilfällen (Festnahme, Durchsuchung, Haftbefehl) ist die Kanzlei telefonisch unter <strong>907-999-3919</strong> erreichbar.</p>
+          </div>
+          <div class="service-card" style="padding: 20px;">
+            <h4 style="color: var(--accent-gold-light); margin: 0 0 8px 0;">§ 3 Vergütung &amp; Zahlungsmodalitäten</h4>
+            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin: 0;">Die Abrechnung erfolgt transparent nach unserer öffentlichen Gebührenordnung bzw. dem RVG. Zahlungen erfolgen ausschließlich per offizieller Überweisung unter Angabe der Rechnungsnummer; Barzahlungen sind ausgeschlossen.</p>
+          </div>
+          <div class="service-card" style="padding: 20px;">
+            <h4 style="color: var(--accent-gold-light); margin: 0 0 8px 0;">§ 4 Mitwirkung &amp; Wahrheitspflicht</h4>
+            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin: 0;">Eine effektive Verteidigung setzt vollständige und wahrheitsgemäße Angaben gegenüber dem Verteidiger voraus. Fristen, Ladungen und behördliche Schreiben sind der Kanzlei unverzüglich vorzulegen.</p>
+          </div>
+        </div>
+      </section>
+
       <section class="content-block" id="faq">
         <div class="section-header">
           <span class="section-eyebrow">ANTWORTEN ZUR MANDATIERUNG</span>
@@ -465,17 +492,16 @@
             <button class="btn btn-secondary" onclick="app.openFeeSettingsModal()">
               <span>💶 Gebühren anpassen</span>
             </button>
-            <button class="btn btn-secondary" onclick="app.exportAllDatabase()">
-              <span>💾 DB Export</span>
-            </button>
-            <button class="btn btn-secondary" onclick="InternaModules.triggerDbImport()">
-              <span>📥 DB Import</span>
-            </button>
+            <details style="position: relative;">
+              <summary class="btn btn-secondary" style="list-style: none; cursor: pointer;">⚙️ Verwaltung ▾</summary>
+              <div style="position: absolute; right: 0; top: 44px; z-index: 50; min-width: 190px; background: #141822; border: 1px solid rgba(197, 160, 89, 0.3); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);">
+                <button class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start;" onclick="app.exportAllDatabase()">📤 DB Export</button>
+                <button class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start;" onclick="InternaModules.triggerDbImport()">📥 DB Import</button>
+                <button class="btn btn-danger-outline btn-sm" style="width: 100%; justify-content: flex-start;" onclick="app.clearAllCasesPrompt()">🗑️ Akten leeren</button>
+              </div>
+            </details>
             <input type="file" id="dbImportFileInput" accept=".json" style="display: none;"
               onchange="InternaModules.handleDbImport(event)">
-            <button class="btn btn-danger-outline" onclick="app.clearAllCasesPrompt()" title="Alle Akten leeren">
-              <span>🗑️ Akten leeren</span>
-            </button>
             <button class="btn btn-primary" onclick="app.openNewCaseModal()">
               <span>+ Neue Akte anlegen</span>
             </button>
@@ -568,6 +594,10 @@
                 <option value="az_asc">Aktenzeichen aufsteigend</option>
                 <option value="az_desc">Aktenzeichen absteigend</option>
               </select>
+              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--text-muted); cursor: pointer; margin-left: 8px; white-space: nowrap;">
+                <input type="checkbox" id="filterHideArchived" onchange="app.renderCasesTable()">
+                Archivierte ausblenden
+              </label>
             </div>
           </div>
 

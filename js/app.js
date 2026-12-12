@@ -832,8 +832,10 @@ class KanzleiApp {
 
       const matchStatus = (filterStatus === 'ALL') || (c.status === filterStatus);
       const matchType = (filterType === 'ALL') || (c.caseType === filterType);
+      const hideArchived = document.getElementById('filterHideArchived')?.checked;
+      const matchArchive = !hideArchived || (c.status !== 'Abgeschlossen' && c.status !== 'Archiviert');
 
-      return matchSearch && matchStatus && matchType;
+      return matchSearch && matchStatus && matchType && matchArchive;
     });
 
     filtered.sort((a, b) => {
@@ -855,6 +857,8 @@ class KanzleiApp {
 
     filtered.forEach(c => {
       const tr = document.createElement('tr');
+      tr.style.cursor = 'pointer';
+      tr.onclick = () => this.openCaseDetail(c.id);
       const dateStr = new Date(c.createdAt).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
       const statusClass = `status-${c.status.toLowerCase().replace(/\s+/g, '-')}`;
 
@@ -1000,6 +1004,9 @@ class KanzleiApp {
         </div>
 
         <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="InternaModules.openNewInvoiceModal(); InternaModules.fillFromCase('${c.id}');" title="Neue Honorarnote direkt für diese Akte erstellen">
+            💶 Rechnung für Akte
+          </button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="app.exportDefenseDossier('${c.id}')" title="Komplettes Verteidigungskonvolut inkl. Beweismittelverzeichnis als PDF erstellen">
             📚 Verteidigungskonvolut (PDF)
           </button>
