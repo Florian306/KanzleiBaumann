@@ -1311,6 +1311,8 @@ class KanzleiApp {
               <details style="position: relative;">
                 <summary class="btn btn-secondary btn-sm" style="list-style: none; cursor: pointer; padding: 8px 14px;">📄 Vorlage einfügen ▾</summary>
                 <div style="position: absolute; right: 0; top: 40px; z-index: 60; min-width: 280px; background: #141822; border: 1px solid rgba(197, 160, 89, 0.35); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 10px 28px rgba(0,0,0,0.55);">
+                  <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start; border: none; color: #dfbe78 !important;" onclick="app.applySchriftsatzTemplate('${c.id}', 'kanzleischreiben'); this.closest('details').removeAttribute('open');">✉️ Freies Kanzleischreiben (Brief)</button>
+                  <div style="border-top: 1px solid rgba(255,255,255,0.08); margin: 2px 0;"></div>
                   <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start; border: none;" onclick="app.applySchriftsatzTemplate('${c.id}', 'akteneinsicht'); this.closest('details').removeAttribute('open');">📂 Akteneinsicht (§ 147 StPO)</button>
                   <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start; border: none;" onclick="app.applySchriftsatzTemplate('${c.id}', 'verteidigungsanzeige'); this.closest('details').removeAttribute('open');">🛡️ Verteidigungsanzeige (§ 145a StPO)</button>
                   <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start; border: none;" onclick="app.applySchriftsatzTemplate('${c.id}', 'einstellung'); this.closest('details').removeAttribute('open');">✅ Antrag auf Einstellung (§ 170 Abs. 2 StPO)</button>
@@ -1323,6 +1325,25 @@ class KanzleiApp {
                   <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start; border: none;" onclick="app.applySchriftsatzTemplate('${c.id}', 'schadensersatz'); this.closest('details').removeAttribute('open');">💶 Zahlungsaufforderung Schadensersatz</button>
                 </div>
               </details>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 12px; padding: 12px 14px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); border-radius: 8px;">
+            <div class="input-group" style="margin: 0;">
+              <label style="font-size: 0.76rem;">Empfänger / Behörde / Gericht</label>
+              <input type="text" id="letterRecipient" value="${this.escapeHtml((c.letterMeta && c.letterMeta.recipient) || '')}" placeholder="z. B. An das Amtsgericht Tiergarten" onchange="app.saveLetterMeta('${c.id}')">
+            </div>
+            <div class="input-group" style="margin: 0;">
+              <label style="font-size: 0.76rem;">Anschrift Empfänger (optional)</label>
+              <input type="text" id="letterAddress" value="${this.escapeHtml((c.letterMeta && c.letterMeta.address) || '')}" placeholder="z. B. Turmstraße 91, 10559 Berlin" onchange="app.saveLetterMeta('${c.id}')">
+            </div>
+            <div class="input-group" style="margin: 0;">
+              <label style="font-size: 0.76rem;">Betreff (optional – überschreibt Standard)</label>
+              <input type="text" id="letterSubject" value="${this.escapeHtml((c.letterMeta && c.letterMeta.subject) || '')}" placeholder="z. B. Stellungnahme / Mandanteninformation" onchange="app.saveLetterMeta('${c.id}')">
+            </div>
+            <div class="input-group" style="margin: 0;">
+              <label style="font-size: 0.76rem;">Anrede (optional)</label>
+              <input type="text" id="letterSalutation" value="${this.escapeHtml((c.letterMeta && c.letterMeta.salutation) || '')}" placeholder="z. B. Sehr geehrte Damen und Herren," onchange="app.saveLetterMeta('${c.id}')">
             </div>
           </div>
 
@@ -1591,6 +1612,12 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
         return true;
       });
 
+    const meta = c.letterMeta || {};
+    const manualRecipient = (document.getElementById('letterRecipient')?.value ?? meta.recipient ?? '').trim();
+    const manualAddress = (document.getElementById('letterAddress')?.value ?? meta.address ?? '').trim();
+    const manualSubject = (document.getElementById('letterSubject')?.value ?? meta.subject ?? '').trim();
+    const manualSalutation = (document.getElementById('letterSalutation')?.value ?? meta.salutation ?? '').trim();
+
     let recipientHtml = '';
     const bodyBlocks = [];
     rawBlocks.forEach((block, idx) => {
@@ -1600,6 +1627,15 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
         bodyBlocks.push(block);
       }
     });
+
+    if (manualRecipient) {
+      recipientHtml = this.escapeHtml(manualRecipient) + (manualAddress ? `<br><span style="font-weight: 400; color: #334155;">${this.escapeHtml(manualAddress)}</span>` : '');
+    }
+
+    const subjectLine = manualSubject || `${c.clientName} ./. ${c.opponent} — ${c.caseType}`;
+    const salutationHtml = (manualSalutation && !bodyBlocks.some(b => /^Sehr geehrte/i.test(b)))
+      ? `<p style="margin: 0 0 12px 0;">${this.escapeHtml(manualSalutation)}</p>`
+      : '';
 
     const formattedBody = bodyBlocks
       .map(block => {
@@ -1654,10 +1690,10 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
         ` : ''}
 
         <div style="font-weight: 700; font-size: 11pt; color: #0f172a; margin-bottom: 18px; line-height: 1.4;">
-          ${this.escapeHtml(c.clientName)} ./. ${this.escapeHtml(c.opponent)} — ${this.escapeHtml(c.caseType)}
+          ${this.escapeHtml(subjectLine)}
         </div>
 
-        <div class="letterhead-body-text" style="white-space: normal; hyphens: auto; text-align: justify;">${formattedBody}</div>
+        <div class="letterhead-body-text" style="white-space: normal; hyphens: auto; text-align: justify;">${salutationHtml}${formattedBody}</div>
 
         <div class="letterhead-footer-sign">
           <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
@@ -2189,7 +2225,12 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
     const dateNow = new Date().toLocaleDateString('de-DE');
     let text = '';
 
-    if (templateType === 'haftbeschwerde') {
+    if (templateType === 'kanzleischreiben') {
+      text = `in vorbezeichneter Angelegenheit nehme ich Bezug auf unser Gespräch und teile Ihnen Folgendes mit:\n\n[Hier Ihren Text für das Kanzleischreiben einfügen]\n\nFür Rückfragen stehe ich Ihnen jederzeit gerne unter der Rufnummer 907-999-3919 zur Verfügung.`;
+      const salEl = document.getElementById('letterSalutation');
+      if (salEl && !salEl.value) salEl.value = 'Sehr geehrte Damen und Herren,';
+      this.saveLetterMeta(caseId);
+    } else if (templateType === 'haftbeschwerde') {
       text = SchriftsatzTemplates.getHaftbeschwerde(c, dateNow);
     } else if (templateType === 'dienstbeschwerde') {
       text = SchriftsatzTemplates.getDienstbeschwerde(c, dateNow);
@@ -2217,6 +2258,18 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
       this.updatePleadingStats();
       this.saveFieldChange(caseId, 'schriftsatz', text);
     }
+  }
+
+  saveLetterMeta(caseId) {
+    const c = this.cases.find(item => item.id === caseId);
+    if (!c) return;
+    c.letterMeta = {
+      recipient: document.getElementById('letterRecipient')?.value.trim() || '',
+      address: document.getElementById('letterAddress')?.value.trim() || '',
+      subject: document.getElementById('letterSubject')?.value.trim() || '',
+      salutation: document.getElementById('letterSalutation')?.value.trim() || ''
+    };
+    this.saveCases(c);
   }
 
   updatePleadingStats() {
