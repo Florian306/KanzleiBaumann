@@ -9,8 +9,7 @@ class KanzleiApp {
     this.storageKey = 'kanzlei_lars_baumann_berlin_cases_v4';
     this.feesKey = 'kanzlei_lars_baumann_fees_v1';
     this.webhookKey = 'kanzlei_lars_baumann_discord_webhook_v1';
-    this.authKey = 'kanzlei_lars_baumann_authenticated';
-    this.passwordHash = 'baumann2026';
+    this.authKey = 'kanzlei_lars_baumann_session_token';
 
     this.currentView = 'portal';
     this.currentCaseId = null;
@@ -42,11 +41,71 @@ class KanzleiApp {
     this.syncFromCloud();
   }
 
+  getSessionToken() {
+    const token = sessionStorage.getItem(this.authKey) || '';
+    const exp = Number(token.split('.')[0]);
+    if (!token || !Number.isFinite(exp) || exp < Date.now()) return null;
+    return token;
+  }
+
+  async apiFetch(url, options = {}) {
+    const token = this.getSessionToken();
+    const headers = { ...(options.headers || {}) };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(url, { ...options, headers });
+    if (res.status === 401 && token) this.handleSessionExpired();
+    return res;
+  }
+
+  handleSessionExpired() {
+    if (!sessionStorage.getItem(this.authKey)) return;
+    this.clearLocalCaseCache();
+    sessionStorage.removeItem(this.authKey);
+    this.showToast('Sitzung abgelaufen. Bitte erneut anmelden.', 'error');
+    this.navigate('portal');
+  }
+
+  clearLocalCaseCache() {
+    localStorage.removeItem(this.storageKey);
+    localStorage.removeItem(this.webhookKey);
+    if (typeof InternaModules !== 'undefined' && InternaModules.keys) {
+      ['appointments', 'finances', 'todos'].forEach(k => {
+        if (InternaModules.keys[k]) localStorage.removeItem(InternaModules.keys[k]);
+      });
+    }
+    this.cases = [];
+    this.discordWebhookUrl = '';
+  }
+
+  async syncPublicData() {
+    try {
+      const res = await fetch('/api/public');
+      if (!res.ok) return;
+      const { data } = await res.json();
+      if (data?.fees) {
+        this.fees = { ...DEFAULT_FEES, ...data.fees };
+        localStorage.setItem(this.feesKey, JSON.stringify(this.fees));
+        this.renderPublicFees();
+      }
+      if (data?.liveStatus && typeof InternaModules !== 'undefined') {
+        localStorage.setItem(InternaModules.keys.status, data.liveStatus);
+        InternaModules.init();
+      }
+    } catch (e) { /* Offline */ }
+  }
+
   async syncFromCloud() {
+    if (!this.getSessionToken()) {
+      this.clearLocalCaseCache();
+      this.renderCasesTable();
+      this.updateMetrics();
+      return this.syncPublicData();
+    }
+
     try {
       const [casesRes, internaRes] = await Promise.all([
-        fetch('/api/cases'),
-        fetch('/api/interna')
+        this.apiFetch('/api/cases'),
+        this.apiFetch('/api/interna')
       ]);
 
       if (casesRes.ok) {
@@ -102,7 +161,7 @@ class KanzleiApp {
   async syncCaseToCloud(c) {
     if (!c) return;
     try {
-      const res = await fetch('/api/cases', {
+      const res = await this.apiFetch('/api/cases', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(c)
@@ -119,7 +178,7 @@ class KanzleiApp {
 
   async syncSettingToCloud(key, value) {
     try {
-      await fetch('/api/interna', {
+      await this.apiFetch('/api/interna', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key, value })
@@ -379,7 +438,7 @@ class KanzleiApp {
 
   // --- AUTHENTICATION ---
   isAuthenticated() {
-    return sessionStorage.getItem(this.authKey) === 'true';
+    return this.getSessionToken() !== null;
   }
 
   openInternalPortal() {
@@ -390,26 +449,49 @@ class KanzleiApp {
     }
   }
 
-  handleAuthSubmit(e) {
+  async handleAuthSubmit(e) {
     e.preventDefault();
     const pwInput = document.getElementById('authPassword');
     const errBox = document.getElementById('authErrorMsg');
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
-    if (pwInput.value.trim() === this.passwordHash) {
-      sessionStorage.setItem(this.authKey, 'true');
-      this.closeModal('modalPassword');
-      pwInput.value = '';
-      errBox.style.display = 'none';
-      this.showToast('Angemeldet: Dr. jur. Lars Baumann (Berlin)', 'success');
-      this.navigate('dashboard');
-    } else {
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pwInput.value })
+      });
+      const json = await res.json().catch(() => ({}));
+
+      if (res.ok && json.token) {
+        sessionStorage.setItem(this.authKey, json.token);
+        this.closeModal('modalPassword');
+        pwInput.value = '';
+        errBox.style.display = 'none';
+        this.showToast('Angemeldet: Dr. jur. Lars Baumann (Berlin)', 'success');
+        await this.syncFromCloud();
+        this.navigate('dashboard');
+      } else {
+        errBox.textContent = res.status === 503
+          ? 'Server nicht konfiguriert (ADMIN_PASSWORD fehlt).'
+          : 'Falsches Passwort! Zugriff verweigert.';
+        errBox.style.display = 'block';
+        pwInput.focus();
+      }
+    } catch (err) {
+      errBox.textContent = 'Server nicht erreichbar.';
       errBox.style.display = 'block';
-      pwInput.focus();
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   }
 
   lockInternalPortal() {
     sessionStorage.removeItem(this.authKey);
+    this.clearLocalCaseCache();
+    this.renderCasesTable();
+    this.updateMetrics();
     this.showToast('Kanzlei-Interna gesperrt.', 'info');
     this.navigate('portal');
   }
@@ -1226,19 +1308,21 @@ class KanzleiApp {
           <div class="editor-header" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
             <h3 style="margin: 0;">Gerichtsfeste Schriftsätze formulieren (Gerichte Berlin)</h3>
             <div class="schriftsatz-templates">
-              <select class="btn btn-secondary btn-sm" style="padding: 8px 12px; text-align: left;" onchange="if(this.value){ app.applySchriftsatzTemplate('${c.id}', this.value); this.value=''; }">
-                <option value="">📄 Vorlage einfügen...</option>
-                <option value="akteneinsicht">📂 Akteneinsicht (§ 147 StPO)</option>
-                <option value="verteidigungsanzeige">🛡️ Verteidigungsanzeige (§ 145a StPO)</option>
-                <option value="einstellung">✅ Antrag auf Einstellung (§ 170 Abs. 2 StPO)</option>
-                <option value="haftbeschwerde">⚖️ AG Tiergarten: Haftbeschwerde</option>
-                <option value="einspruch">✋ Einspruch (Strafbefehl / Bußgeld)</option>
-                <option value="strafanzeige">📋 Strafanzeige & Strafantrag (§ 158 StPO)</option>
-                <option value="mahnbescheid">📬 Mahnbescheid (§ 688 ZPO • AG Wedding)</option>
-                <option value="abmahnung">🚫 Abmahnung & Unterlassung (§ 1004 BGB)</option>
-                <option value="dienstbeschwerde">🚨 Polizei Berlin: Dienstaufsichtsbeschwerde</option>
-                <option value="schadensersatz">💶 Zahlungsaufforderung Schadensersatz</option>
-              </select>
+              <details style="position: relative;">
+                <summary class="btn btn-secondary btn-sm" style="list-style: none; cursor: pointer; padding: 8px 14px;">📄 Vorlage einfügen ▾</summary>
+                <div style="position: absolute; right: 0; top: 40px; z-index: 60; min-width: 280px; background: #141822; border: 1px solid rgba(197, 160, 89, 0.35); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 10px 28px rgba(0,0,0,0.55);">
+                  <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start; border: none;" onclick="app.applySchriftsatzTemplate('${c.id}', 'akteneinsicht'); this.closest('details').removeAttribute('open');">📂 Akteneinsicht (§ 147 StPO)</button>
+                  <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start; border: none;" onclick="app.applySchriftsatzTemplate('${c.id}', 'verteidigungsanzeige'); this.closest('details').removeAttribute('open');">🛡️ Verteidigungsanzeige (§ 145a StPO)</button>
+                  <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start; border: none;" onclick="app.applySchriftsatzTemplate('${c.id}', 'einstellung'); this.closest('details').removeAttribute('open');">✅ Antrag auf Einstellung (§ 170 Abs. 2 StPO)</button>
+                  <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start; border: none;" onclick="app.applySchriftsatzTemplate('${c.id}', 'haftbeschwerde'); this.closest('details').removeAttribute('open');">⚖️ AG Tiergarten: Haftbeschwerde</button>
+                  <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start; border: none;" onclick="app.applySchriftsatzTemplate('${c.id}', 'einspruch'); this.closest('details').removeAttribute('open');">✋ Einspruch (Strafbefehl / Bußgeld)</button>
+                  <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start; border: none;" onclick="app.applySchriftsatzTemplate('${c.id}', 'strafanzeige'); this.closest('details').removeAttribute('open');">📋 Strafanzeige &amp; Strafantrag (§ 158 StPO)</button>
+                  <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start; border: none;" onclick="app.applySchriftsatzTemplate('${c.id}', 'mahnbescheid'); this.closest('details').removeAttribute('open');">📬 Mahnbescheid (§ 688 ZPO • AG Wedding)</button>
+                  <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start; border: none;" onclick="app.applySchriftsatzTemplate('${c.id}', 'abmahnung'); this.closest('details').removeAttribute('open');">🚫 Abmahnung &amp; Unterlassung (§ 1004 BGB)</button>
+                  <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start; border: none;" onclick="app.applySchriftsatzTemplate('${c.id}', 'dienstbeschwerde'); this.closest('details').removeAttribute('open');">🚨 Polizei Berlin: Dienstaufsichtsbeschwerde</button>
+                  <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; justify-content: flex-start; border: none;" onclick="app.applySchriftsatzTemplate('${c.id}', 'schadensersatz'); this.closest('details').removeAttribute('open');">💶 Zahlungsaufforderung Schadensersatz</button>
+                </div>
+              </details>
             </div>
           </div>
 
@@ -1919,7 +2003,7 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
     if (confirm(`Achtung: Akte ${c.az} (${c.clientName}) unwiderruflich vernichten? Alle Notizen und Beweise werden gelöscht.`)) {
       this.cases = this.cases.filter(item => item.id !== caseId);
       this.saveCases();
-      fetch(`/api/cases?id=${encodeURIComponent(caseId)}`, { method: 'DELETE' }).catch(() => { });
+      this.apiFetch(`/api/cases?id=${encodeURIComponent(caseId)}`, { method: 'DELETE' }).catch(() => { });
       this.showToast(`Akte ${c.az} vernichtet.`, 'info');
       this.navigate('dashboard');
     }
@@ -1934,7 +2018,7 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
     if (entered === 'LEEREN') {
       this.cases = [];
       this.saveCases();
-      fetch('/api/cases?id=ALL', { method: 'DELETE' }).catch(() => { });
+      this.apiFetch('/api/cases?id=ALL', { method: 'DELETE' }).catch(() => { });
       this.renderCasesTable();
       this.updateMetrics();
       this.showToast('Alle Akten wurden vollständig aus dem Register entfernt.', 'success');

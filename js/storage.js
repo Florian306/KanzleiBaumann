@@ -37,12 +37,17 @@ class StorageService {
     });
   }
 
+  getAuthHeaders(extra = {}) {
+    const token = sessionStorage.getItem('kanzlei_lars_baumann_session_token') || '';
+    return token ? { ...extra, Authorization: `Bearer ${token}` } : extra;
+  }
+
   async saveFile(fileRecord) {
     // Cloud D1 sync
     try {
       await fetch('/api/files', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(fileRecord)
       });
     } catch (e) { /* Fallback to local IndexedDB */ }
@@ -60,7 +65,9 @@ class StorageService {
 
   async getFilesByCaseId(caseId) {
     try {
-      const res = await fetch(`/api/files?caseId=${encodeURIComponent(caseId)}`);
+      const res = await fetch(`/api/files?caseId=${encodeURIComponent(caseId)}`, {
+        headers: this.getAuthHeaders()
+      });
       if (res.ok) {
         const json = await res.json();
         if (Array.isArray(json.files)) return json.files;
@@ -81,7 +88,10 @@ class StorageService {
 
   async deleteFile(fileId) {
     try {
-      await fetch(`/api/files?id=${encodeURIComponent(fileId)}`, { method: 'DELETE' });
+      await fetch(`/api/files?id=${encodeURIComponent(fileId)}`, {
+        method: 'DELETE',
+        headers: this.getAuthHeaders()
+      });
     } catch (e) { /* Ignore */ }
 
     await this.initPromise;
@@ -97,7 +107,9 @@ class StorageService {
 
   async getFileById(fileId) {
     try {
-      const res = await fetch(`/api/files?id=${encodeURIComponent(fileId)}`);
+      const res = await fetch(`/api/files?id=${encodeURIComponent(fileId)}`, {
+        headers: this.getAuthHeaders()
+      });
       if (res.ok) {
         const json = await res.json();
         if (json.file) return json.file;
