@@ -1347,7 +1347,16 @@ class KanzleiApp {
             </div>
           </div>
 
-          <textarea class="editor-textarea" id="detailSchriftsatz" rows="18" style="font-family: 'Times New Roman', serif; font-size: 1.05rem;" placeholder="Hier formuliert Dr. Lars Baumann den Schriftsatz..." oninput="app.updatePleadingStats()" onchange="app.saveFieldChange('${c.id}', 'schriftsatz', this.value)">${this.escapeHtml(c.schriftsatz || '')}</textarea>
+          <div class="rich-editor-wrap" style="max-width: 100%; margin-top: 0;">
+            <div class="rich-toolbar">
+              <button type="button" class="rich-btn" onmousedown="event.preventDefault(); document.execCommand('bold')" title="Fett"><strong>B</strong></button>
+              <button type="button" class="rich-btn" onmousedown="event.preventDefault(); document.execCommand('italic')" title="Kursiv"><em>I</em></button>
+              <button type="button" class="rich-btn" onmousedown="event.preventDefault(); document.execCommand('underline')" title="Unterstrichen"><u>U</u></button>
+              <button type="button" class="rich-btn" onmousedown="event.preventDefault(); document.execCommand('insertOrderedList')" title="Nummerierte Liste (1. 2. 3.)">1. Liste</button>
+              <button type="button" class="rich-btn" onmousedown="event.preventDefault(); document.execCommand('insertUnorderedList')" title="Aufzählung">• Liste</button>
+            </div>
+            <div id="detailSchriftsatz" class="rich-editable" contenteditable="true" data-placeholder="Hier formuliert Dr. Lars Baumann den Schriftsatz (Einfügen aus Word/Docs behält Formatierungen bei)..." style="min-height: 360px; font-family: 'Georgia', 'Times New Roman', serif; font-size: 1.02rem; line-height: 1.6;" oninput="app.updatePleadingStats()" onblur="app.saveFieldChange('${c.id}', 'schriftsatz', app.sanitizeRichHtml(this.innerHTML))">${/<[a-z][\s\S]*>/i.test(c.schriftsatz || '') ? this.sanitizeRichHtml(c.schriftsatz) : this.escapeHtml(c.schriftsatz || '').replace(/\n/g, '<br>')}</div>
+          </div>
 
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px;">
             <div id="pleadingStats" style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">
@@ -1363,7 +1372,7 @@ class KanzleiApp {
               <button class="btn btn-secondary" onclick="app.attachPleadingToCase('${c.id}')" title="Aktuellen Schriftsatz mit Zeitstempel in der Akten-Historie ablegen">
                 📎 An Akte anhängen
               </button>
-              <button class="btn btn-secondary" onclick="app.saveFieldChange('${c.id}', 'schriftsatz', document.getElementById('detailSchriftsatz').value)">
+              <button class="btn btn-secondary" onclick="app.saveFieldChange('${c.id}', 'schriftsatz', app.sanitizeRichHtml(document.getElementById('detailSchriftsatz').innerHTML))">
                 💾 Schriftsatz sichern
               </button>
               <button class="btn btn-primary" onclick="app.exportOfficialDocument('${c.id}')">
@@ -1637,18 +1646,21 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
       ? `<p style="margin: 0 0 12px 0;">${this.escapeHtml(manualSalutation)}</p>`
       : '';
 
-    const formattedBody = bodyBlocks
-      .map(block => {
-        const escaped = this.escapeHtml(block).replace(/\n/g, '<br>');
-        if (/^\s{2,}/.test(block) || /^(EINSPRUCH|vollständige Akteneinsicht|BESCHWERDE|ANTRAG)/i.test(block)) {
-          return `<div style="margin: 14px 0 14px 48px; font-weight: 700; letter-spacing: 0.02em;">${escaped}</div>`;
-        }
-        if (/^(In der Sache:|Strafsache gegen:|Gegenstand:|Wegen:|Vorwurf:)/i.test(block)) {
-          return `<div style="margin: 0 0 14px 0; padding: 10px 14px; background: #f8fafc; border-left: 3px solid #b8862d; font-size: 0.94rem; line-height: 1.5;"><strong>${escaped}</strong></div>`;
-        }
-        return `<p style="margin: 0 0 12px 0; text-align: justify; line-height: 1.65;">${escaped}</p>`;
-      })
-      .join('');
+    const isRichHtml = /<(b|strong|i|em|u|ul|ol|li|p|div|br)\b/i.test(schriftsatzText);
+    const formattedBody = isRichHtml
+      ? this.sanitizeRichHtml(schriftsatzText)
+      : bodyBlocks
+          .map(block => {
+            const escaped = this.escapeHtml(block).replace(/\n/g, '<br>');
+            if (/^\s{2,}/.test(block) || /^(EINSPRUCH|vollständige Akteneinsicht|BESCHWERDE|ANTRAG)/i.test(block)) {
+              return `<div style="margin: 14px 0 14px 48px; font-weight: 700; letter-spacing: 0.02em;">${escaped}</div>`;
+            }
+            if (/^(In der Sache:|Strafsache gegen:|Gegenstand:|Wegen:|Vorwurf:)/i.test(block)) {
+              return `<div style="margin: 0 0 14px 0; padding: 10px 14px; background: #f8fafc; border-left: 3px solid #b8862d; font-size: 0.94rem; line-height: 1.5;"><strong>${escaped}</strong></div>`;
+            }
+            return `<p style="margin: 0 0 12px 0; text-align: justify; line-height: 1.65;">${escaped}</p>`;
+          })
+          .join('');
 
     modalBody.innerHTML = `
       <div class="official-letterhead-card" style="font-family: 'Georgia', 'Times New Roman', serif; font-size: 10.8pt; line-height: 1.5; color: #0f172a; padding: 18mm 20mm 16mm 24mm; position: relative; overflow: hidden;">
@@ -2254,9 +2266,9 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
 
     const field = document.getElementById('detailSchriftsatz');
     if (field) {
-      field.value = text;
+      field.innerHTML = this.escapeHtml(text).replace(/\n/g, '<br>');
       this.updatePleadingStats();
-      this.saveFieldChange(caseId, 'schriftsatz', text);
+      this.saveFieldChange(caseId, 'schriftsatz', field.innerHTML);
     }
   }
 
@@ -2276,7 +2288,7 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
     const field = document.getElementById('detailSchriftsatz');
     const statsEl = document.getElementById('pleadingStats');
     if (!field || !statsEl) return;
-    const txt = field.value.trim();
+    const txt = (field.innerText || field.value || '').trim();
     const words = txt ? txt.split(/\s+/).length : 0;
     const chars = txt.length;
     const pages = Math.max(1, Math.ceil(chars / 1800));
@@ -2287,13 +2299,14 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
     const c = this.cases.find(item => item.id === caseId);
     const field = document.getElementById('detailSchriftsatz');
     if (!c || !field) return;
-    const content = field.value.trim();
-    if (!content) {
+    const plainText = (field.innerText || field.value || '').trim();
+    const content = this.sanitizeRichHtml(field.innerHTML || '');
+    if (!plainText) {
       this.showToast('Bitte zuerst einen Schriftsatz formulieren.', 'error');
       return;
     }
 
-    const lines = content.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    const lines = plainText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
     const titleLine = (lines[0] && /^An (das|die)$/i.test(lines[0]) && lines[1]) ? lines[1] : (lines[0] || 'Schriftsatz');
     const now = new Date();
     const timestamp = `${now.toLocaleDateString('de-DE')}, ${now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
@@ -2303,10 +2316,10 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
       id: 'pl_' + Date.now(),
       timestamp,
       title: titleLine.slice(0, 65),
-      preview: content.replace(/\s+/g, ' ').slice(0, 110) + (content.length > 110 ? '...' : ''),
+      preview: plainText.replace(/\s+/g, ' ').slice(0, 110) + (plainText.length > 110 ? '...' : ''),
       content
     });
-    c.schriftsatz = field.value;
+    c.schriftsatz = content;
     localStorage.setItem(this.storageKey, JSON.stringify(this.cases));
     this.updateMetrics();
     await this.syncSettingToCloud('pleadings_' + caseId, c.pleadingsHistory);
@@ -2324,7 +2337,7 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
     this.saveCases(c);
     const field = document.getElementById('detailSchriftsatz');
     if (field) {
-      field.value = entry.content;
+      field.innerHTML = /<[a-z][\s\S]*>/i.test(entry.content || '') ? this.sanitizeRichHtml(entry.content) : this.escapeHtml(entry.content || '').replace(/\n/g, '<br>');
       this.updatePleadingStats();
     }
     this.exportOfficialDocument(caseId);
