@@ -755,6 +755,75 @@
 
   </main>
 
+  <!-- Modal: Klageschrift-Assistent -->
+  <div id="modalKlageschrift" class="modal-backdrop" onclick="if(event.target===this) app.closeModal('modalKlageschrift')">
+    <div class="modal-card modal-lg" style="position: relative; max-width: 780px;">
+      <button type="button" onclick="app.closeModal('modalKlageschrift')" title="Schließen" style="position: absolute; top: 18px; right: 20px; background: rgba(255,255,255,0.06); border: 1px solid var(--border-color); color: var(--text-muted); width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1rem;">✕</button>
+      <div class="modal-header" style="margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">
+        <h2 style="margin: 0; font-size: 1.3rem; color: var(--accent-gold-light);">⚖️ Klageschrift-Assistent (ZPO)</h2>
+        <p class="modal-sub" style="margin: 4px 0 0 0;">Strukturierte Eingabe für ein echtes gerichtliches Rubrum &amp; DIN-5008-Klageschrift-PDF</p>
+      </div>
+      <form id="klageschriftForm" onsubmit="app.exportKlageschriftPdf(event)">
+        <input type="hidden" id="klageCaseId" value="">
+        <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+          <div class="form-grid">
+            <div class="input-group">
+              <label>Zuständiges Gericht &amp; Kammer *</label>
+              <input type="text" id="klageCourt" required value="Landgericht Berlin – Zivilkammer">
+            </div>
+            <div class="input-group">
+              <label>Gerichtsanschrift</label>
+              <input type="text" id="klageCourtAddress" value="Littenstraße 12–17, 10179 Berlin">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="input-group">
+              <label>Kläger (Name &amp; Anschrift) *</label>
+              <input type="text" id="klagePlaintiff" required placeholder="z. B. Danny Louvre, wohnhaft in Berlin">
+            </div>
+            <div class="input-group">
+              <label>Beklagter (Name &amp; ladungsfähige Anschrift) *</label>
+              <input type="text" id="klageDefendant" required placeholder="z. B. Luca Schmidt, Berlin">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="input-group">
+              <label>Wegen (Klagegegenstand) *</label>
+              <input type="text" id="klageReason" required placeholder="z. B. Schadensersatz &amp; Schmerzensgeld">
+            </div>
+            <div class="input-group">
+              <label>Vorläufiger Streitwert (€)</label>
+              <input type="text" id="klageValue" placeholder="z. B. 22.500,00 €">
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label>Klageanträge (jeweils 1., 2., 3.) *</label>
+            <textarea id="klageAntraege" rows="4" required style="background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font-family: inherit; font-size: 0.88rem;">1. Der Beklagte wird verurteilt, an den Kläger [Betrag] € nebst Zinsen in Höhe von 5 Prozentpunkten über dem Basiszinssatz seit Rechtshängigkeit zu zahlen.
+2. Der Beklagte trägt die Kosten des Rechtsstreits.
+3. Das Urteil ist – ggf. gegen Sicherheitsleistung – vorläufig vollstreckbar.</textarea>
+          </div>
+
+          <div class="input-group">
+            <label>I. Sachverhalt *</label>
+            <textarea id="klageFacts" rows="5" required placeholder="Chronologische Schilderung des Sachverhalts..." style="background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font-family: inherit; font-size: 0.88rem;"></textarea>
+          </div>
+
+          <div class="input-group">
+            <label>II. Rechtliche Würdigung &amp; Beweisangebote</label>
+            <textarea id="klageLegal" rows="4" placeholder="Anspruchsgrundlagen (z. B. § 823 Abs. 1 BGB, § 253 Abs. 2 BGB) und Beweismittel..." style="background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font-family: inherit; font-size: 0.88rem;"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+          <button type="button" class="btn btn-secondary" onclick="app.closeModal('modalKlageschrift')">Abbrechen</button>
+          <button type="submit" class="btn btn-primary">⚖️ Offizielle Klageschrift (PDF) erstellen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal: Neue Rechnung erstellen -->
   <div id="modalNewInvoice" class="modal-backdrop" onclick="if(event.target===this) app.closeModal('modalNewInvoice')">
     <div class="modal-card modal-lg" style="position: relative;">

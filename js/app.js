@@ -1307,7 +1307,8 @@ class KanzleiApp {
         <div class="schriftsatz-builder">
           <div class="editor-header" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
             <h3 style="margin: 0;">Gerichtsfeste Schriftsätze formulieren (Gerichte Berlin)</h3>
-            <div class="schriftsatz-templates">
+            <div class="schriftsatz-templates" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="app.openKlageschriftModal('${c.id}')" style="padding: 8px 14px;">⚖️ Klageschrift-Assistent</button>
               <details style="position: relative;">
                 <summary class="btn btn-secondary btn-sm" style="list-style: none; cursor: pointer; padding: 8px 14px;">📄 Vorlage einfügen ▾</summary>
                 <div style="position: absolute; right: 0; top: 40px; z-index: 60; min-width: 280px; background: #141822; border: 1px solid rgba(197, 160, 89, 0.35); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 10px 28px rgba(0,0,0,0.55);">
@@ -1600,6 +1601,150 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
   }
 
   // --- OFFIZIELLER SCHRIFTSATZ ---
+  openKlageschriftModal(caseId) {
+    const c = this.cases.find(item => item.id === caseId);
+    if (!c) return;
+    document.getElementById('klageCaseId').value = c.id;
+    document.getElementById('klagePlaintiff').value = `${c.clientName || ''}, wohnhaft in Berlin`;
+    document.getElementById('klageDefendant').value = `${c.opponent || ''}, Berlin`;
+    document.getElementById('klageReason').value = c.caseType || 'Schadensersatz & Schmerzensgeld';
+    document.getElementById('klageFacts').value = c.description || '';
+    this.openModal('modalKlageschrift');
+  }
+
+  exportKlageschriftPdf(e) {
+    e.preventDefault();
+    const caseId = document.getElementById('klageCaseId').value;
+    const c = this.cases.find(item => item.id === caseId);
+    const modalBody = document.getElementById('officialDocContent');
+    if (!c || !modalBody) return;
+
+    const court = document.getElementById('klageCourt').value.trim();
+    const courtAddress = document.getElementById('klageCourtAddress').value.trim();
+    const plaintiff = document.getElementById('klagePlaintiff').value.trim();
+    const defendant = document.getElementById('klageDefendant').value.trim();
+    const reason = document.getElementById('klageReason').value.trim();
+    const value = document.getElementById('klageValue').value.trim();
+    const antraege = document.getElementById('klageAntraege').value.trim();
+    const facts = document.getElementById('klageFacts').value.trim();
+    const legal = document.getElementById('klageLegal').value.trim();
+    const dateNow = new Date().toLocaleDateString('de-DE');
+
+    modalBody.innerHTML = `
+      <div class="official-letterhead-card" style="font-family: 'Georgia', 'Times New Roman', serif; font-size: 10.6pt; line-height: 1.55; color: #0f172a; padding: 18mm 20mm 16mm 24mm; position: relative; overflow: hidden;">
+        <img src="assets/logo.jpg" alt="" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 320px; height: 320px; border-radius: 50%; opacity: 0.04; pointer-events: none; z-index: 0;">
+        <div style="position: absolute; left: 6mm; top: 105mm; width: 5mm; border-top: 1px solid #94a3b8;"></div>
+        <div style="position: absolute; left: 6mm; top: 148.5mm; width: 7mm; border-top: 1px solid #94a3b8;"></div>
+
+        <div class="letterhead-header" style="position: relative; z-index: 1; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 3px;">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <img src="assets/logo.jpg" alt="Kanzlei Logo" style="width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 1.5px solid #b8862d;">
+            <div>
+              <div class="letterhead-firm-title" style="font-size: 1.25rem; letter-spacing: 0.04em;">KANZLEI DR. JUR. LARS BAUMANN</div>
+              <div class="letterhead-firm-sub" style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 0.78rem;">Rechtsanwalt • Fachanwalt für Strafrecht &amp; Zivilrecht</div>
+              <div class="letterhead-firm-sub" style="font-family: 'Segoe UI', Arial, sans-serif; font-size: 0.76rem;">Kurfürstendamm 182 • 10707 Berlin • Tel: 907-999-3919</div>
+            </div>
+          </div>
+          <div style="text-align: right; font-family: 'Segoe UI', Arial, sans-serif;">
+            <div style="font-size: 0.92rem; font-weight: 700; color: #1e3a8a;">AZ: ${c.az}</div>
+            <div style="font-size: 0.78rem; color: #64748b;">Berlin, den ${dateNow}</div>
+          </div>
+        </div>
+        <div style="border-top: 1px solid #b8862d; margin-bottom: 18px; position: relative; z-index: 1;"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin: 12px 0 24px 0; font-family: 'Segoe UI', Arial, sans-serif; position: relative; z-index: 1;">
+          <div style="min-width: 85mm;">
+            <div style="font-size: 7.5pt; color: #64748b; text-decoration: underline; margin-bottom: 6px;">Kanzlei Dr. jur. Lars Baumann • Kurfürstendamm 182 • 10707 Berlin</div>
+            <div style="font-size: 10pt; font-weight: 600; color: #0f172a; line-height: 1.45;">
+              An das<br>${this.escapeHtml(court)}<br>
+              <span style="font-weight: 400; color: #334155;">${this.escapeHtml(courtAddress)}</span>
+            </div>
+          </div>
+          <div style="min-width: 58mm; font-size: 8.2pt; color: #334155; line-height: 1.6; border-left: 1px solid #cbd5e1; padding-left: 12px;">
+            <div><span style="color: #64748b;">Unser Zeichen:</span> <strong style="color: #0f172a;">${c.az}</strong></div>
+            <div><span style="color: #64748b;">Bearbeiter:</span> Dr. jur. Lars Baumann</div>
+            <div><span style="color: #64748b;">Durchwahl:</span> 907-999-3919</div>
+            <div><span style="color: #64748b;">Datum:</span> ${dateNow}</div>
+            <div style="color: #1e3a8a; font-weight: 600; margin-top: 2px;">✉ Versand via beA</div>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin: 18px 0 22px 0; position: relative; z-index: 1;">
+          <div style="font-size: 1.35rem; font-weight: 700; letter-spacing: 0.22em; color: #0f172a;">KLAGESCHRIFT</div>
+          <div style="width: 90px; height: 2px; background: #b8862d; margin: 8px auto 0 auto;"></div>
+        </div>
+
+        <!-- RUBRUM -->
+        <div style="margin-bottom: 22px; position: relative; z-index: 1;">
+          <div style="margin-bottom: 10px;">In dem Rechtsstreit</div>
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 8px; padding-left: 18px;">
+            <div><strong>${this.escapeHtml(plaintiff)}</strong></div>
+            <div style="white-space: nowrap; font-weight: 700;">– Kläger –</div>
+          </div>
+          <div style="padding-left: 18px; font-size: 9.4pt; color: #334155; margin-bottom: 12px;">
+            Prozessbevollmächtigter gemäß §§ 78, 80, 81 ZPO:<br>
+            Rechtsanwalt Dr. jur. Lars Baumann, Kurfürstendamm 182, 10707 Berlin
+          </div>
+          <div style="text-align: center; font-weight: 700; margin: 8px 0;">g e g e n</div>
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 14px; padding-left: 18px;">
+            <div><strong>${this.escapeHtml(defendant)}</strong></div>
+            <div style="white-space: nowrap; font-weight: 700;">– Beklagter –</div>
+          </div>
+          <div style="border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; padding: 8px 0; display: flex; justify-content: space-between; gap: 16px; font-size: 9.8pt;">
+            <div><strong>wegen:</strong> ${this.escapeHtml(reason)}</div>
+            ${value ? `<div style="white-space: nowrap;"><strong>Vorläufiger Streitwert:</strong> ${this.escapeHtml(value)}</div>` : ''}
+          </div>
+        </div>
+
+        <!-- ANTRÄGE -->
+        <div style="position: relative; z-index: 1;">
+          <p style="margin: 0 0 10px 0; text-align: justify;">
+            Namens und in Vollmacht des Klägers erhebe ich Klage und werde in der mündlichen Verhandlung beantragen, wie folgt zu erkennen:
+          </p>
+          <div style="margin: 12px 0 18px 24px; padding-left: 14px; border-left: 2px solid #1e3a8a; font-weight: 600; line-height: 1.65;">
+            ${this.escapeHtml(antraege).replace(/\n/g, '<br>')}
+          </div>
+
+          <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 18px 0 8px 0; color: #1e3a8a;">I. Sachverhalt</h3>
+          <p style="margin: 0 0 14px 0; text-align: justify;">${this.escapeHtml(facts).replace(/\n/g, '<br>')}</p>
+
+          ${legal ? `
+            <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 18px 0 8px 0; color: #1e3a8a;">II. Rechtliche Würdigung &amp; Beweisangebote</h3>
+            <p style="margin: 0 0 14px 0; text-align: justify;">${this.escapeHtml(legal).replace(/\n/g, '<br>')}</p>
+          ` : ''}
+        </div>
+
+        <div class="letterhead-footer-sign" style="margin-top: 26px; position: relative; z-index: 1;">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+            <img src="assets/logo.jpg" alt="Kanzleisiegel" style="width: 82px; height: 82px; border-radius: 50%; object-fit: cover; border: 2px solid #b8862d; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);">
+            <span style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; font-weight: 600;">Kanzleisiegel</span>
+          </div>
+          <div class="signature-block">
+            <div class="signature-svg">Dr. Lars Baumann</div>
+            <div style="font-size: 0.85rem; font-weight: 600; color: #334155; margin-top: 4px;">
+              Dr. jur. Lars Baumann<br>
+              Rechtsanwalt • Fachanwalt für Strafrecht
+            </div>
+            <div style="font-size: 0.7rem; color: #059669; font-weight: 600; margin-top: 3px;">
+              ✓ Qualifizierte elektronische Signatur (§ 130a ZPO)
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 24px; padding-top: 10px; border-top: 1px solid #cbd5e1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; font-family: 'Segoe UI', Arial, sans-serif; font-size: 6.8pt; color: #64748b; line-height: 1.45; position: relative; z-index: 1;">
+          <div><strong style="color: #334155;">Kanzlei Dr. jur. Lars Baumann</strong><br>Kurfürstendamm 182<br>10707 Berlin</div>
+          <div><strong style="color: #334155;">Kontakt &amp; beA</strong><br>Tel: 907-999-3919<br>baumann@kanzlei-berlin-strafrecht.de</div>
+          <div><strong style="color: #334155;">Zulassung &amp; Kammer</strong><br>Rechtsanwaltskammer Berlin<br>Fachanwalt für Strafrecht • Gerichtsstand Berlin</div>
+        </div>
+      </div>
+    `;
+
+    this.closeModal('modalKlageschrift');
+    const safeAz = (c.az || 'Akte').replace(/[^a-zA-Z0-9_-]/g, '-');
+    document.title = `Klageschrift_${safeAz}`;
+    this.openModal('modalOfficialDocument');
+  }
+
   exportOfficialDocument(caseId) {
     const c = this.cases.find(item => item.id === caseId);
     if (!c) return;
