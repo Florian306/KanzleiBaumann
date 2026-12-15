@@ -1609,6 +1609,7 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
     document.getElementById('klageDefendant').value = `${c.opponent || ''}, Berlin`;
     document.getElementById('klageReason').value = c.caseType || 'Schadensersatz & Schmerzensgeld';
     document.getElementById('klageFacts').value = c.description || '';
+    if (document.getElementById('klageWitnesses')) document.getElementById('klageWitnesses').value = c.witnesses || '';
     this.openModal('modalKlageschrift');
   }
 
@@ -1625,10 +1626,23 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
     const defendant = document.getElementById('klageDefendant').value.trim();
     const reason = document.getElementById('klageReason').value.trim();
     const value = document.getElementById('klageValue').value.trim();
+    const refNo = document.getElementById('klageRefNo')?.value.trim() || '';
     const antraege = document.getElementById('klageAntraege').value.trim();
     const facts = document.getElementById('klageFacts').value.trim();
     const legal = document.getElementById('klageLegal').value.trim();
+    const witnesses = document.getElementById('klageWitnesses')?.value.trim() || '';
+    const anlagen = document.getElementById('klageAnlagen')?.value.trim() || '';
+    const optVU = document.getElementById('klageOptVU')?.checked;
+    const optEinzel = document.getElementById('klageOptEinzelrichter')?.checked;
+    const optGuete = document.getElementById('klageOptGuete')?.checked;
+    const dispatch = document.getElementById('klageDispatch')?.value || '✉ Versand via beA (§ 130a ZPO)';
+    const powerNote = document.getElementById('klagePower')?.value || '';
     const dateNow = new Date().toLocaleDateString('de-DE');
+
+    const procNotes = [];
+    if (optVU) procNotes.push('Für den Fall der Anordnung des schriftlichen Vorverfahrens wird bereits jetzt gemäß § 331 Abs. 3 ZPO der Erlass eines Versäumnisurteils beantragt, sofern der Beklagte seine Verteidigungsbereitschaft nicht rechtzeitig anzeigt.');
+    if (optEinzel) procNotes.push('Gegen eine Entscheidung durch den Einzelrichter (§ 348 ZPO) bestehen seitens der Klägerseite keine Bedenken.');
+    if (optGuete) procNotes.push('Einer gütlichen Einigung im Rahmen der Güteverhandlung (§ 278 ZPO) steht der Kläger grundsätzlich aufgeschlossen gegenüber; außergerichtliche Einigungsversuche blieben bislang erfolglos.');
 
     modalBody.innerHTML = `
       <div class="official-letterhead-card" style="font-family: 'Georgia', 'Times New Roman', serif; font-size: 10.6pt; line-height: 1.55; color: #0f172a; padding: 18mm 20mm 16mm 24mm; position: relative; overflow: hidden;">
@@ -1662,10 +1676,11 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
           </div>
           <div style="min-width: 58mm; font-size: 8.2pt; color: #334155; line-height: 1.6; border-left: 1px solid #cbd5e1; padding-left: 12px;">
             <div><span style="color: #64748b;">Unser Zeichen:</span> <strong style="color: #0f172a;">${c.az}</strong></div>
+            ${refNo ? `<div><span style="color: #64748b;">Ihr Zeichen / Vorgang:</span> <strong style="color: #1e3a8a;">${this.escapeHtml(refNo)}</strong></div>` : ''}
             <div><span style="color: #64748b;">Bearbeiter:</span> Dr. jur. Lars Baumann</div>
             <div><span style="color: #64748b;">Durchwahl:</span> 907-999-3919</div>
             <div><span style="color: #64748b;">Datum:</span> ${dateNow}</div>
-            <div style="color: #1e3a8a; font-weight: 600; margin-top: 2px;">✉ Versand via beA</div>
+            <div style="color: #1e3a8a; font-weight: 600; margin-top: 2px;">${this.escapeHtml(dispatch)}</div>
           </div>
         </div>
 
@@ -1683,7 +1698,8 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
           </div>
           <div style="padding-left: 18px; font-size: 9.4pt; color: #334155; margin-bottom: 12px;">
             Prozessbevollmächtigter gemäß §§ 78, 80, 81 ZPO:<br>
-            Rechtsanwalt Dr. jur. Lars Baumann, Kurfürstendamm 182, 10707 Berlin
+            Rechtsanwalt Dr. jur. Lars Baumann, Kurfürstendamm 182, 10707 Berlin<br>
+            <span style="font-size: 8.5pt; color: #475569; font-style: italic;">(${this.escapeHtml(powerNote)})</span>
           </div>
           <div style="text-align: center; font-weight: 700; margin: 8px 0;">g e g e n</div>
           <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 14px; padding-left: 18px;">
@@ -1709,8 +1725,25 @@ Zahlbar binnen 14 Tagen auf das Kanzleikonto Dr. Lars Baumann. Barzahlungen sind
           <p style="margin: 0 0 14px 0; text-align: justify;">${this.escapeHtml(facts).replace(/\n/g, '<br>')}</p>
 
           ${legal ? `
-            <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 18px 0 8px 0; color: #1e3a8a;">II. Rechtliche Würdigung &amp; Beweisangebote</h3>
+            <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 18px 0 8px 0; color: #1e3a8a;">II. Rechtliche Würdigung</h3>
             <p style="margin: 0 0 14px 0; text-align: justify;">${this.escapeHtml(legal).replace(/\n/g, '<br>')}</p>
+          ` : ''}
+
+          ${witnesses ? `
+            <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 18px 0 8px 0; color: #1e3a8a;">III. Zeugen &amp; Beweismittel</h3>
+            <p style="margin: 0 0 14px 0; text-align: justify;">${this.escapeHtml(witnesses).replace(/\n/g, '<br>')}</p>
+          ` : ''}
+
+          ${procNotes.length > 0 ? `
+            <h3 style="font-size: 10.5pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; margin: 18px 0 8px 0; color: #1e3a8a;">IV. Prozessuale Anträge &amp; Hinweise</h3>
+            ${procNotes.map(n => `<p style="margin: 0 0 8px 0; text-align: justify;">${this.escapeHtml(n)}</p>`).join('')}
+          ` : ''}
+
+          ${anlagen ? `
+            <div style="margin-top: 18px; padding: 10px 14px; background: #f8fafc; border-left: 3px solid #b8862d; font-size: 9.2pt;">
+              <strong>Anlagenverzeichnis:</strong><br>
+              ${this.escapeHtml(anlagen).replace(/\n/g, '<br>')}
+            </div>
           ` : ''}
         </div>
 

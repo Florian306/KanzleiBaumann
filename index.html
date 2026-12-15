@@ -788,7 +788,7 @@
             </div>
           </div>
 
-          <div class="form-grid">
+          <div class="form-grid" style="grid-template-columns: repeat(3, 1fr);">
             <div class="input-group">
               <label>Wegen (Klagegegenstand) *</label>
               <input type="text" id="klageReason" required placeholder="z. B. Schadensersatz &amp; Schmerzensgeld">
@@ -796,6 +796,10 @@
             <div class="input-group">
               <label>Vorläufiger Streitwert (€)</label>
               <input type="text" id="klageValue" placeholder="z. B. 22.500,00 €">
+            </div>
+            <div class="input-group">
+              <label>Gerichtl. AZ / Vorgangs-Nr. (optional)</label>
+              <input type="text" id="klageRefNo" placeholder="z. B. 12 O 45/26 oder Pol.-Vorgang">
             </div>
           </div>
 
@@ -808,12 +812,57 @@
 
           <div class="input-group">
             <label>I. Sachverhalt *</label>
-            <textarea id="klageFacts" rows="5" required placeholder="Chronologische Schilderung des Sachverhalts..." style="background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font-family: inherit; font-size: 0.88rem;"></textarea>
+            <textarea id="klageFacts" rows="4" required placeholder="Chronologische Schilderung des Sachverhalts..." style="background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font-family: inherit; font-size: 0.88rem;"></textarea>
           </div>
 
           <div class="input-group">
-            <label>II. Rechtliche Würdigung &amp; Beweisangebote</label>
-            <textarea id="klageLegal" rows="4" placeholder="Anspruchsgrundlagen (z. B. § 823 Abs. 1 BGB, § 253 Abs. 2 BGB) und Beweismittel..." style="background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font-family: inherit; font-size: 0.88rem;"></textarea>
+            <label>II. Rechtliche Würdigung</label>
+            <textarea id="klageLegal" rows="3" placeholder="Anspruchsgrundlagen (z. B. § 823 Abs. 1 BGB, § 253 Abs. 2 BGB, § 839 BGB)..." style="background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font-family: inherit; font-size: 0.88rem;"></textarea>
+          </div>
+
+          <div class="form-grid">
+            <div class="input-group">
+              <label>III. Zeugen &amp; Beweismittel</label>
+              <textarea id="klageWitnesses" rows="3" placeholder="z. B. Zeuge Max Mustermann (Polizei Berlin) – Beweisthema: Einsatzhergang&#10;Urkunden / Bodycam-Aufzeichnung..." style="background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font-family: inherit; font-size: 0.85rem;"></textarea>
+            </div>
+            <div class="input-group">
+              <label>Anlagenverzeichnis (K 1, K 2, ...)</label>
+              <textarea id="klageAnlagen" rows="3" placeholder="K 1: Prozessvollmacht&#10;K 2: Ärztlicher Befund / Protokoll&#10;K 3: Lichtbilder / Videoaufnahme" style="background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font-family: inherit; font-size: 0.85rem;">K 1: Prozessvollmacht</textarea>
+            </div>
+          </div>
+
+          <div class="input-group" style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px 12px;">
+            <label style="margin-bottom: 6px;">IV. Prozessuale Anträge &amp; Hinweise</label>
+            <div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.84rem; color: var(--text-muted);">
+              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 0;">
+                <input type="checkbox" id="klageOptVU" checked> Versäumnisurteil im schriftlichen Vorverfahren beantragen (§ 331 Abs. 3 ZPO)
+              </label>
+              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 0;">
+                <input type="checkbox" id="klageOptEinzelrichter" checked> Keine Bedenken gegen Entscheidung durch den Einzelrichter (§ 348 ZPO)
+              </label>
+              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 0;">
+                <input type="checkbox" id="klageOptGuete"> Hinweis zur Güteverhandlung (§ 278 ZPO) / außergerichtliche Einigung gescheitert
+              </label>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="input-group">
+              <label>Übermittlungsweg</label>
+              <select id="klageDispatch">
+                <option value="✉ Versand via beA (§ 130a ZPO)">beA – Besonderes elektronisches Anwaltspostfach (§ 130a ZPO)</option>
+                <option value="⚡ Vorab via beA &amp; Postweg">Vorab via beA &amp; per Postweg</option>
+                <option value="📬 Postweg / Gerichtspostfach">Postweg / Gerichtspostfach</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>Anwaltliche Vollmacht</label>
+              <select id="klagePower">
+                <option value="Ordnungsgemäße Prozessvollmacht liegt als Anlage K 1 bei.">Vollmacht liegt als Anlage K 1 bei</option>
+                <option value="Die ordnungsgemäße Bevollmächtigung wird anwaltlich versichert.">Bevollmächtigung anwaltlich versichert</option>
+                <option value="Schriftliche Prozessvollmacht wird kurzfristig nachgereicht.">Vollmacht wird nachgereicht</option>
+              </select>
+            </div>
           </div>
         </div>
         <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
